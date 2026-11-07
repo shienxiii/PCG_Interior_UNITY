@@ -17,7 +17,7 @@ namespace ProceduralInterior
         [SerializeField] private string _assetID;
 
         // Components
-        private SplineContainer _areas;
+        [SerializeField] private SplineContainer _areas;
         
         // Sample and rooms
         private Vector3Range _span;
@@ -25,15 +25,16 @@ namespace ProceduralInterior
         
         private List<Room> _rooms               = new List<Room>();
         private List<Border> _borders           = new List<Border>();
-        private System.Random _roomRandom       = null;
+        private System.Random _samplingRandom       = null;
         private System.Random _furnishingRandom = null;
 
         /*** PUBLIC PROPERTIES ***/
-        public System.Guid AssetID                 => System.Guid.Parse(_assetID);
+        public System.Guid AssetID            => System.Guid.Parse(_assetID);
+        public SplineContainer Areas          => _areas;
         public Sample[,] Grid                 => _grid;
         public List<Room> Rooms               => _rooms;
         public List<Border> Borders           => _borders;
-        public System.Random RoomRandom       => _roomRandom;
+        public System.Random SamplingRandom   => _samplingRandom;
         public System.Random FurnishingRandom => _furnishingRandom;
 
         #if UNITY_EDITOR
@@ -52,58 +53,50 @@ namespace ProceduralInterior
         #endif
 
         /// <summary>
-        /// Sample the grid based on the selected spline and generate the interior layout, rooms, and walls
+        /// Initialize the grid based on the created splines in the SplineContainer
         /// </summary>
-        /// <param name="splineIndex">index of the spline to use, defaults to 0</param>
-        /// <returns>List of indexes of valid samples on the grid</returns>
-        public void SampleInterior(int splineIndex = 0)
+        /// <param name="inSettings"></param>
+        /// <returns>A list of point on the created grid that is valid</returns>
+        public List<Vector2Int> InitializeGrid(ProceduralInteriorSettings inSettings)
         {
+            // make sure we received the settings and randoms are set 
+            if (!inSettings || _samplingRandom == null) return null;
+            
+            // Clear everything in case we're reusing this Interior
             Clear();
             
-            // Should only be called after seeding
-            if (_roomRandom == null && _furnishingRandom == null) return;
+            ParseSpline(inSettings, out List<Vector2> edges, out Vector2Int gridSize);
+            ParseGrid(edges, gridSize, out List<Vector2Int> validSamples);
+
+            return validSamples;
+        }
+
+        private void ParseSpline(ProceduralInteriorSettings settings,
+                                out List<Vector2> edges, out Vector2Int gridSize)
+        {
+            edges = new List<Vector2>();
+            gridSize = Vector2Int.zero;
+
+            if (!settings) return;
             
             if (_areas == null)
                 _areas = GetComponent<SplineContainer>();
-
-            ProceduralInteriorSettings settings = InteriorManager.Settings;
             
-            if (!settings || _areas.Splines.Count == 0 ||
-                splineIndex < 0 || splineIndex >= _areas.Splines.Count) return;
+            if(_areas.Splines == null || _areas.Splines.Count == 0) return;
 
-            // Calculate the area that covers the samples
-            Spline area = _areas.Splines[splineIndex];
-            if (area.Count == 0) return;
-            
-            ParseSpline(area, settings, out List<Vector2> polygon, out Vector2Int gridSize);
-            ParseGrid(polygon, gridSize, out List<Vector2Int> validSamples);
-            
-            RoomSampler.GenerateRooms(this, validSamples);
-            RoomSampler.SampleBorder(this);
-            RoomSampler.SampleDoor(this);
-
-            for (int i = 0; i < _rooms.Count; i++)
-                WallSampler.GenerateWallForRoom(this, i);
+            // pick the spline to sample
+            int splineIndex = _samplingRandom.Next(0, _areas.Splines.Count);
+            Spline spline = _areas.Splines[splineIndex];
             
             #if UNITY_EDITOR
                 _splineToDebug = splineIndex;
             #endif
             
-        }
-
-        private void ParseSpline(Spline spline, ProceduralInteriorSettings settings, out List<Vector2> edges, out Vector2Int gridSize)
-        {
-            edges = new List<Vector2>();
+            if (spline.Count == 0) return;
             
-            if (!settings || spline.Count == 0)
-            {
-                gridSize = Vector2Int.zero;
-                return;
-            }
-            
-            // Holds the spline points in world space of the area to be initialized
+            // Holds the span in world space of the area to be initialized
             _span = new Vector3Range(_areas.transform.TransformPoint(spline[0].Position));
-
+            
             for (int i = 0; i < spline.Count; i++)
             {
                 Vector3 point = _areas.transform.TransformPoint(spline[i].Position);
@@ -114,29 +107,33 @@ namespace ProceduralInterior
                 _span.B.x = Mathf.Max(point.x, _span.B.x);
                 _span.B.z = Mathf.Max(point.z, _span.B.z);
             }
-
+            
             gridSize = new Vector2Int(Mathf.CeilToInt((_span.B.x - _span.A.x) / settings.SampleDimension.x),
-                                        Mathf.CeilToInt((_span.B.z - _span.A.z) / settings.SampleDimension.x));
+                Mathf.CeilToInt((_span.B.z - _span.A.z) / settings.SampleDimension.x));
         }
 
-        private void ParseGrid(List<Vector2> edges, Vector2Int gridSize, out List<Vector2Int> validSamples)
+        private void ParseGrid(List<Vector2> edges, Vector2Int gridSize,
+                                out List<Vector2Int> validSamples)
         {
             // Create the grid
-            _grid = new Sample[gridSize.x, gridSize.y];
+            int maxX = gridSize.x;
+            int maxY = gridSize.y;
+            
+            _grid = new Sample[maxX, maxY];
             
             validSamples = new List<Vector2Int>();
             
-            for (int u = 0; u < gridSize.x; u++)
+            for (int x = 0; x < maxX; x++)
             {
-                for (int v = 0; v < gridSize.y; v++)
+                for (int y = 0; y < maxY; y++)
                 {
-                    Vector3 worldPoint = GridPointToWorldPoint(u, v);
+                    Vector3 worldPoint = GridPointToWorldPoint(x, y);
 
                     // if grid point is valid, create the Sample instance and add the grid point to validSamples
                     if (SamplerHelperFunctions.IsPointWithinPolygon(edges, new Vector2(worldPoint.x, worldPoint.z)))
                     {
-                        _grid[u, v] = new Sample();
-                        validSamples.Add(new Vector2Int(u, v));
+                        _grid[x, y] = new Sample();
+                        validSamples.Add(new Vector2Int(x, y));
                     }
                 }
             }
@@ -179,14 +176,13 @@ namespace ProceduralInterior
                 _debugFurnishingSeed = inFurnishingSeed;
             #endif
             
-            _roomRandom = new System.Random(inRoomSeed);
+            _samplingRandom = new System.Random(inRoomSeed);
             _furnishingRandom = new System.Random(inFurnishingSeed);
         }
 
         public void Clear()
         {
             // clear all room and wall information
-            
             foreach (Room room in _rooms)
                 room.ClearStructures();
             
@@ -201,14 +197,14 @@ namespace ProceduralInterior
                 Stopwatch stopwatch = new Stopwatch();
 
                 stopwatch.Start();
-                if (!_applySeed)
-                {
-                    _debugRoomSeed = unchecked((int)System.DateTime.Now.Ticks);
-                    _debugFurnishingSeed = unchecked((int)System.DateTime.Now.Ticks);
-                }
-
-                SeedInterior(_debugRoomSeed, _debugFurnishingSeed);
-                SampleInterior(_splineToDebug);
+                
+                // reusing the same seed
+                if(_applySeed)
+                    SeedInterior(_debugRoomSeed, _debugFurnishingSeed);
+                
+                // !applySeed means that we want to reseed
+                InteriorManager.DebugSampleInterior(this, !_applySeed);
+                
 
                 float sampling = stopwatch.ElapsedMilliseconds;
 
@@ -231,8 +227,7 @@ namespace ProceduralInterior
             
             private void OnDrawGizmos()
             {
-                if (_areas == null)
-                    _areas = GetComponent<SplineContainer>();
+                if (_areas == null) return;
 
                 ProceduralInteriorSettings settings = InteriorManager.Settings;
 

@@ -28,6 +28,14 @@ namespace ProceduralInterior
             Initialize();
         }
 
+        [ContextMenu("Debug Spawn")]
+        private void DebugSpawn()
+        {
+            Initialize();
+            
+            SpawnLevel();
+        }
+
         [ContextMenu("Initialize")]
         private void Initialize()
         {
@@ -59,12 +67,55 @@ namespace ProceduralInterior
             if (!prefab) return;
 
             Interior newInterior = InteriorSpawner.SpawnInterior(prefab, _random, Vector3.zero);
-            newInterior.SeedInterior(_random.Next(), _random.Next());
-            newInterior.SampleInterior(0);
+            SampleInterior(newInterior);
             InteriorSpawner.SpawnStructures(newInterior);
         }
 
-        public void ReSeed()
+        // Sample everything from the interior to furniture placements
+        public static void SampleInterior(Interior interior)
+        {
+            if (interior == null || _random == null || !Settings) return;
+            
+            // seed the interior here
+            interior.SeedInterior(_random.Next(), _random.Next());
+            
+            List<Vector2Int> validSamples = interior.InitializeGrid(Settings);
+            
+            if (validSamples == null) return;
+            
+            // With the grid sampled, now we want to sample for rooms
+            RoomSampler.GenerateRooms(interior, validSamples);
+            RoomSampler.SampleBorder(interior);
+            RoomSampler.SampleDoor(interior);
+
+            for (int i = 0; i < interior.Rooms.Count; i++)
+                WallSampler.GenerateWallForRoom(interior, i);
+            
+        }
+        
+        // Sample everything from the interior to furniture placements
+        public static void DebugSampleInterior(Interior interior, bool reseed)
+        {
+            if (interior == null || _random == null || !Settings) return;
+            
+            // seed the interior here
+            if(reseed)
+                interior.SeedInterior(_random.Next(), _random.Next());
+            
+            List<Vector2Int> validSamples = interior.InitializeGrid(Settings);
+
+            if (validSamples == null) return;
+            
+            // With the grid sampled, now we want to sample for rooms
+            RoomSampler.GenerateRooms(interior, validSamples);
+            RoomSampler.SampleBorder(interior);
+            RoomSampler.SampleDoor(interior);
+
+            for (int i = 0; i < interior.Rooms.Count; i++)
+                WallSampler.GenerateWallForRoom(interior, i);
+        }
+
+        private void ReSeed()
         {
             int seed = unchecked((int)DateTime.Now.Ticks);
             _random = new System.Random(seed);

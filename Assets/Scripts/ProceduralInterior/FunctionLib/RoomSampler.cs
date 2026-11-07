@@ -24,6 +24,16 @@ namespace ProceduralInterior.FunctionLib
                 RoomSamples.Clear();
                 NextSamples.Clear();;
             }
+
+            public void AddRoomSample(Vector2Int inPoint)
+            {
+                RoomSamples.Add(inPoint);
+            }
+
+            public void AddNextSample(Vector2Int inPoint)
+            {
+                NextSamples.Add(inPoint);
+            }
         }
 
         /// <summary>
@@ -43,7 +53,7 @@ namespace ProceduralInterior.FunctionLib
             // get the settings to determine number of rooms
             InteriorSettings intSettings = InteriorManager.GetInteriorSettingsFor(interior.AssetID);
 
-            int roomCount = interior.RoomRandom.Next(intSettings.MinRoomCount, intSettings.MaxRoomCount + 1);
+            int roomCount = interior.SamplingRandom.Next(intSettings.MinRoomCount, intSettings.MaxRoomCount + 1);
             int roomSizeOffset = Mathf.Abs(settings.RoomSizeOffset);
 
             // We want to cache the room samples before creating the Room objects
@@ -56,7 +66,7 @@ namespace ProceduralInterior.FunctionLib
                 if (roomCount - interior.Rooms.Count <= 0 || validSamples.Count < settings.MinSamplesPerRoom)
                     targetSize = validSamples.Count;
                 else
-                    targetSize = Math.Clamp((validSamples.Count / roomCount) + interior.RoomRandom.Next(-roomSizeOffset, roomSizeOffset + 1),
+                    targetSize = Math.Clamp((validSamples.Count / roomCount) + interior.SamplingRandom.Next(-roomSizeOffset, roomSizeOffset + 1),
                                                 settings.MinSamplesPerRoom,
                                                 validSamples.Count);
                 
@@ -66,7 +76,7 @@ namespace ProceduralInterior.FunctionLib
                 int roomIndex = roomCache.Count;
 
                 // get a starting point to generate the room and add to the cardinalSamples list
-                state.NextSamples.Add(SamplerHelperFunctions.GetRandomElement(validSamples, interior.RoomRandom, false));
+                state.AddNextSample(SamplerHelperFunctions.GetRandomElement(validSamples, interior.SamplingRandom, false));
 
                 // Generate the room recursively
                 GenerateRoom_Recursive(interior, validSamples, ref state, targetSize, roomIndex);
@@ -104,12 +114,12 @@ namespace ProceduralInterior.FunctionLib
         private static void GenerateRoom_Recursive(Interior interior, List<Vector2Int> validSamples, ref RoomSamplerState inState, int targetSize, int roomIndex)
         {
             // Get a random sample from cardinalSamples and remove the sample from both roomSamples and cardinalSamples
-            Vector2Int currentSample = SamplerHelperFunctions.GetRandomElement(inState.NextSamples, interior.RoomRandom, true);
+            Vector2Int currentSample = SamplerHelperFunctions.GetRandomElement(inState.NextSamples, interior.SamplingRandom, true);
             validSamples.Remove(currentSample);
 
             // Assign roomIndex to the position on interior.Samples and assign currentSample to roomSamples
             interior.Grid[currentSample.x, currentSample.y].RoomIndex = roomIndex;
-            inState.RoomSamples.Add(currentSample);
+            inState.AddRoomSample(currentSample);
 
             ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.right, roomIndex);
             ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.left, roomIndex);
@@ -145,9 +155,9 @@ namespace ProceduralInterior.FunctionLib
 
             // we got a valid sample, include it in the room and remove from AvailableSamples and CardinalSamples
             interior.Grid[currentSample.x, currentSample.y].RoomIndex = roomIndex;
-            inState.RoomSamples.Add(currentSample);
-            validSamples.Remove(currentSample);
+            inState.AddRoomSample(currentSample);
             inState.NextSamples.Remove(currentSample);
+            validSamples.Remove(currentSample);
 
             // run this function recursively until reaching a sample point that's not in CardinalSamples
             ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, direction, roomIndex);
@@ -196,7 +206,7 @@ namespace ProceduralInterior.FunctionLib
 
             if (roomCandidates.Count == 0) return -1;
 
-            int newIndex = SamplerHelperFunctions.GetRandomElement(roomCandidates, interior.RoomRandom);
+            int newIndex = SamplerHelperFunctions.GetRandomElement(roomCandidates, interior.SamplingRandom);
 
             foreach (Vector2Int sample in inState.RoomSamples)
             {
@@ -357,7 +367,7 @@ namespace ProceduralInterior.FunctionLib
                 {
                     // Check if we want to establish path with this room or break the path
                     bool canBreakPath = CanBreakDirectPath(interior.Rooms, roomIndex, nextIndex);
-                    bool keepPath = (interior.RoomRandom.Next(100) % 4) > 2;
+                    bool keepPath = (interior.SamplingRandom.Next(100) % 4) > 2;
 
                     if (canBreakPath && !keepPath)
                     {
@@ -366,7 +376,7 @@ namespace ProceduralInterior.FunctionLib
                         continue;
                     }
 
-                    int borderIndex = SamplerHelperFunctions.GetRandomElement(neighbour[nextIndex], interior.RoomRandom);
+                    int borderIndex = SamplerHelperFunctions.GetRandomElement(neighbour[nextIndex], interior.SamplingRandom);
 
                     // flag the selected border for a door
                     Border newDoor = interior.Borders[borderIndex];

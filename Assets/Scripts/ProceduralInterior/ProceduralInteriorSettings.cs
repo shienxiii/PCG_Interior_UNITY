@@ -47,11 +47,9 @@ namespace ProceduralInterior
         public static InteriorSettings TryGetInteriorSettings(int inIndex)
         {
             ProceduralInteriorSettings settings = TryGetSettings();
-            Debug.Log("Try find");
-            
-            if (!settings || inIndex < 0 || inIndex >= settings.Interior.Count) return InteriorSettings.Null;
 
-            Debug.Log("Return found settings");
+            if (!settings || inIndex < 0 || inIndex >= settings.Interior.Count) return InteriorSettings.Null;
+            
             return settings.Interior[inIndex];
         }
         
