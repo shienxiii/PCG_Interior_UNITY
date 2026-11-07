@@ -63,10 +63,12 @@ namespace ProceduralInterior.FunctionLib
 
             while (validSamples.Count > 0)
             {
-                if (roomCount - interior.Rooms.Count <= 0 || validSamples.Count < settings.MinSamplesPerRoom)
+                int remainingRoom = roomCount - roomCache.Count;
+                
+                if (remainingRoom <= 0 || validSamples.Count < settings.MinSamplesPerRoom)
                     targetSize = validSamples.Count;
                 else
-                    targetSize = Math.Clamp((validSamples.Count / roomCount) + interior.SamplingRandom.Next(-roomSizeOffset, roomSizeOffset + 1),
+                    targetSize = Math.Clamp((validSamples.Count / remainingRoom) + interior.SamplingRandom.Next(-roomSizeOffset, roomSizeOffset + 1),
                                                 settings.MinSamplesPerRoom,
                                                 validSamples.Count);
                 
@@ -81,9 +83,10 @@ namespace ProceduralInterior.FunctionLib
                 // Generate the room recursively
                 GenerateRoom_Recursive(interior, validSamples, ref state, targetSize, roomIndex);
 
-                if (state.RoomSamples.Count < settings.MinSamplesPerRoom)
+                if (remainingRoom <= 0 || state.RoomSamples.Count < settings.MinSamplesPerRoom)
                 {
                     int result = TryMeldSamplesToExistingRoom(interior, state, roomCache, roomIndex);
+                    Debug.Log($"Meld attempt {result}");
                     if (result >= 0)
                         continue;
                 }
