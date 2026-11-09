@@ -10,10 +10,10 @@ namespace ProceduralInterior
     {
         [Header("Assets")]
         [SerializeField] private List<InteriorSettings> _interiors = new();
-        [SerializeField]private RoomPrefab _defaultGround;
-        [SerializeField]private RoomPrefab _defaultWall;
-        [SerializeField]private RoomPrefab _defaultDoorWall;
-        [SerializeField]private RoomPrefab _defaultCeiling;
+        [SerializeField] private StructurePrefab _defaultGround;
+        [SerializeField] private StructurePrefab _defaultWall;
+        [SerializeField] private StructurePrefab _defaultDoorWall;
+        [SerializeField] private StructurePrefab _defaultCeiling;
 
         [Header("Sampler Settings")]
         [SerializeField] private Vector2 _sampleDimension = new Vector2(2.0f, 3.0f);
@@ -23,10 +23,10 @@ namespace ProceduralInterior
         [SerializeField] private float _offsetLength = 0.075f;
 
         public List<InteriorSettings> Interior => _interiors;
-        public RoomPrefab DefaultGround => _defaultGround;
-        public RoomPrefab DefaultWall => _defaultWall;
-        public RoomPrefab DefaultDoorWall => _defaultDoorWall;
-        public RoomPrefab DefaultCeiling => _defaultCeiling;
+        public StructurePrefab DefaultGround => _defaultGround;
+        public StructurePrefab DefaultWall => _defaultWall;
+        public StructurePrefab DefaultDoorWall => _defaultDoorWall;
+        public StructurePrefab DefaultCeiling => _defaultCeiling;
         
         public Vector2 SampleDimension => _sampleDimension;
         public int RoomSizeOffset => _roomSizeOffset;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ProceduralInterior;
 using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
@@ -17,6 +16,8 @@ namespace ProceduralInterior
 
         public static InteriorManager Instance => _instance;
         public static ProceduralInteriorSettings Settings => _settings;
+
+        public InteriorTheme testTheme;
 
         private void Awake()
         {
@@ -68,6 +69,7 @@ namespace ProceduralInterior
 
             Interior newInterior = InteriorSpawner.SpawnInterior(prefab, _random, Vector3.zero);
             SampleInterior(newInterior);
+            SetThemes(newInterior, testTheme);
             InteriorSpawner.SpawnStructures(newInterior);
         }
 
@@ -92,29 +94,16 @@ namespace ProceduralInterior
                 WallSampler.GenerateWallForRoom(interior, i);
             
         }
-        
-        // Sample everything from the interior to furniture placements
-        public static void DebugSampleInterior(Interior interior, bool reseed)
+
+        private static void SetThemes(Interior interior, InteriorTheme interiorTheme)
         {
-            if (interior == null || _random == null || !Settings) return;
+            if(!interior || !interiorTheme) return;
             
-            // seed the interior here
-            if(reseed)
-                interior.SeedInterior(_random.Next(), _random.Next());
+            interior.SetTheme(interiorTheme);
             
-            List<Vector2Int> validSamples = interior.InitializeGrid(Settings);
-
-            if (validSamples == null) return;
-            
-            // With the grid sampled, now we want to sample for rooms
-            RoomSampler.GenerateRooms(interior, validSamples);
-            RoomSampler.SampleBorder(interior);
-            RoomSampler.SampleDoor(interior);
-
-            for (int i = 0; i < interior.Rooms.Count; i++)
-                WallSampler.GenerateWallForRoom(interior, i);
+            // TODO: Assign theme to rooms
         }
-
+        
         private void ReSeed()
         {
             int seed = unchecked((int)DateTime.Now.Ticks);

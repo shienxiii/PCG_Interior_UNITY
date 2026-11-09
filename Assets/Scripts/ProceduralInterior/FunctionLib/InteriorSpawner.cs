@@ -44,7 +44,7 @@ namespace ProceduralInterior.FunctionLib
 
             foreach (Wall wall in inRoom.Walls)
             {
-                RoomPrefab prefab = wall.IsDoor ? inSettings.DefaultDoorWall : inSettings.DefaultWall;
+                StructurePrefab prefab = wall.IsDoor ? inSettings.DefaultDoorWall : inSettings.DefaultWall;
                 if(!prefab.Prefab) continue;
             
                 // Assuming wall prefab is facing z-forward
@@ -66,8 +66,8 @@ namespace ProceduralInterior.FunctionLib
         {
             if (!interior || inRoom == null || !inSettings) return;
 
-            RoomPrefab groundPrefab = inSettings.DefaultGround;
-            RoomPrefab ceilingPrefab = inSettings.DefaultCeiling;
+            StructurePrefab groundPrefab = inSettings.DefaultGround;
+            StructurePrefab ceilingPrefab = inSettings.DefaultCeiling;
 
             if (!groundPrefab.Prefab && !ceilingPrefab.Prefab) return;
 
@@ -83,7 +83,7 @@ namespace ProceduralInterior.FunctionLib
                 SpawnStructure(ceilingPrefab, space.GetDimension(), center);
             }
 
-            void SpawnStructure(RoomPrefab prefab, Vector2Int spaceDimension, Vector3 point)
+            void SpawnStructure(StructurePrefab prefab, Vector2Int spaceDimension, Vector3 point)
             {
                 if (!prefab.Prefab) return;
             

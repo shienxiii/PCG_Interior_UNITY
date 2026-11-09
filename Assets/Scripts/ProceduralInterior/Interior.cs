@@ -15,6 +15,7 @@ namespace ProceduralInterior
     {
         // Asset ID
         [SerializeField] private string _assetID;
+        [SerializeField] private InteriorTheme _theme;
 
         // Components
         [SerializeField] private SplineContainer _areas;
@@ -22,14 +23,14 @@ namespace ProceduralInterior
         // Sample and rooms
         private Vector3Range _span;
         private Sample[,] _grid;
-        
         private List<Room> _rooms               = new List<Room>();
         private List<Border> _borders           = new List<Border>();
-        private System.Random _samplingRandom       = null;
+        private System.Random _samplingRandom   = null;
         private System.Random _furnishingRandom = null;
 
         /*** PUBLIC PROPERTIES ***/
         public System.Guid AssetID            => System.Guid.Parse(_assetID);
+        public InteriorTheme Theme            => _theme;
         public SplineContainer Areas          => _areas;
         public Sample[,] Grid                 => _grid;
         public List<Room> Rooms               => _rooms;
@@ -172,14 +173,23 @@ namespace ProceduralInterior
         public void SeedInterior(int inRoomSeed, int inFurnishingSeed)
         {
             #if UNITY_EDITOR
-                _debugRoomSeed = inRoomSeed;
-                _debugFurnishingSeed = inFurnishingSeed;
+                if (_applySeed)
+                {
+                    _samplingRandom = new System.Random(_debugRoomSeed);
+                    _furnishingRandom = new System.Random(_debugFurnishingSeed);
+                    return;
+                }
             #endif
             
             _samplingRandom = new System.Random(inRoomSeed);
             _furnishingRandom = new System.Random(inFurnishingSeed);
         }
 
+        public void SetTheme(InteriorTheme inTheme)
+        {
+            _theme = inTheme;
+        }
+        
         public void Clear()
         {
             // clear all room and wall information
@@ -190,6 +200,7 @@ namespace ProceduralInterior
             _borders.Clear();
         }
         
+        #region editor_code
         #if UNITY_EDITOR
             [ContextMenu("Debug Gen")]
             public void DebugGenerate()
@@ -197,14 +208,9 @@ namespace ProceduralInterior
                 Stopwatch stopwatch = new Stopwatch();
 
                 stopwatch.Start();
-                
-                // reusing the same seed
-                if(_applySeed)
-                    SeedInterior(_debugRoomSeed, _debugFurnishingSeed);
-                
+
                 // !applySeed means that we want to reseed
-                InteriorManager.DebugSampleInterior(this, !_applySeed);
-                
+                InteriorManager.SampleInterior(this);
 
                 float sampling = stopwatch.ElapsedMilliseconds;
 
@@ -353,5 +359,6 @@ namespace ProceduralInterior
                 }
             }
         #endif
+        #endregion
     }
 }
