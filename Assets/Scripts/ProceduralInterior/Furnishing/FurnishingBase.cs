@@ -4,12 +4,11 @@ using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
 
-
 public class FurnishingBase : MonoBehaviour
 {
     // This GridSpan is made up of all _occupy, _reserves and _blocking points
     private GridSpan _blockSpan;
-    
+
     [SerializeField, Tooltip("Sample points this furniture need to occupy, relative to this object's transform")]
     private List<Vector2Int> _occupy;
         
@@ -37,11 +36,16 @@ public class FurnishingBase : MonoBehaviour
     
     
 #if UNITY_EDITOR
+    private void OnValidate()
+    {
+        List<Vector2Int> samples = SamplerHelperFunctions.MergeCollectionsToList(_occupy, _reserves, _blockingReserves);
+        _blockSpan = new GridSpan(samples);
+    }
     
     private void OnDrawGizmos()
     {
         if (!_drawDebug) return;
-        
+
         if (!_settings)
         {
             _settings = InteriorManager.Settings;
@@ -51,7 +55,7 @@ public class FurnishingBase : MonoBehaviour
             if (!_settings) return;
         }
         
-        Vector3 sampleSize = new Vector3(_settings.SampleDimension.x - 0.1f, 0.0f, _settings.SampleDimension.x - 0.1f);
+        Vector3 sampleSize = new Vector3(_settings.SampleDimension.x, 0.0f, _settings.SampleDimension.x);
         int rotQuadrant = (int)((transform.rotation.eulerAngles.y + 0.1f) / 90.0f) % 4;
         int yRotationEuler = rotQuadrant * 90;
         
@@ -64,6 +68,8 @@ public class FurnishingBase : MonoBehaviour
         DrawDebugSamples(walkable, Color.cyan, sampleSize);
         DrawDebugSamples(reserve, Color.green, sampleSize);
         DrawDebugSamples(bReserve, Color.yellow, sampleSize);
+        
+        DebugDrawSpan();
     }
     
     private void DrawDebugSamples(List<Vector2Int> samples, Color debugColor, Vector3 sampleSize)
@@ -80,6 +86,26 @@ public class FurnishingBase : MonoBehaviour
                 Gizmos.DrawCube(pos, sampleSize);
             }
         }
+    }
+
+    private void DebugDrawSpan()
+    {
+        Vector2Int min = _blockSpan.Min;
+        Vector2Int max = _blockSpan.Max;
+        Vector2Int blockDim = _blockSpan.GetDimension();
+        Vector2 dim = _settings.SampleDimension;
+
+        Vector3 size = new Vector3(blockDim.x * dim.x, dim.y, blockDim.y * dim.x);
+
+        Vector3 bl = transform.position + new Vector3(min.x * dim.x, 0.0f, min.y * dim.x);
+        Vector3 tr = transform.position + new Vector3(max.x * dim.x, 0.0f, max.y * dim.x);
+
+        Vector3 center = (tr + bl) / 2;
+        center.y += (dim.y / 2);
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawWireCube(center, size);
+
     }
 #endif
 }
