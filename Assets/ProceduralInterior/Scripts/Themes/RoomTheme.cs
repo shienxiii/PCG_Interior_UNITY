@@ -10,14 +10,14 @@ using UnityEngine;
 public class RoomTheme : ScriptableObject
 {
     // Furnitures that must be spawned in the room being given this theme
-    [SerializeField] private List<Furniture> _main;
+    [SerializeField] private List<FurnishingBase> _main;
     
     // Optional furnitures, does not always need to be spawned
-    [SerializeField] private List<Furniture> _sub;
+    [SerializeField] private List<FurnishingBase> _sub;
 
     [SerializeField] private RoomKit _roomKitOverride;
 
-    public List<Furniture> Main => _main;
-    public List<Furniture> Sub => _sub;
+    public List<FurnishingBase> Main => _main;
+    public List<FurnishingBase> Sub => _sub;
     public RoomKit RoomKitOverride => _roomKitOverride;
 }

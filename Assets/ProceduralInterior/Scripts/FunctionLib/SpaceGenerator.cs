@@ -14,8 +14,7 @@ namespace ProceduralInterior.FunctionLib
             bool[,] grid = GridParser.ExtractSpanWithConditions(interior.Grid, 
                                                                 room.Span,
                                                                 out int remaining,
-                                                                roomIndex,
-                                                                SampleState.FREE);
+                                                                roomIndex);
 
             while (remaining > 0)
             {
@@ -35,7 +34,7 @@ namespace ProceduralInterior.FunctionLib
 
         }
 
-        public static List<GridSpan> GetSpacesInSpan(Sample[,] grid, GridSpan span, int roomIndex, params SampleState[] states)
+        public static List<GridSpan> GetSpacesInSpan(Sample[,] grid, GridSpan span, int roomIndex, SampleFlags inFlags)
         {
             if (grid == null) return null;
 
@@ -43,7 +42,7 @@ namespace ProceduralInterior.FunctionLib
                                                                     span,
                                                                     out int remaining,
                                                                     roomIndex,
-                                                                    states);
+                                                                    inFlags);
 
             List<GridSpan> spaces = new();
             

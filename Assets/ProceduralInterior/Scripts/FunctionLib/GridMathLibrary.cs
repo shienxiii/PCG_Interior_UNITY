@@ -6,6 +6,17 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class GridMathLibrary
     {
+        public static Vector2Int RotatePoint(int rotation, Vector2Int point)
+        {
+            return rotation switch
+            {
+                90  => new Vector2Int(point.y, -point.x),
+                180 => new Vector2Int(-point.x, -point.y),
+                270 => new Vector2Int(-point.y, point.x),
+                _ => point
+            };
+        }
+        
         /// <summary>
         /// rotates a list of offset from a given rotation
         /// IMPORTANT: This function assumes rotation is 0, 90, 180 and 270 degrees ONLY

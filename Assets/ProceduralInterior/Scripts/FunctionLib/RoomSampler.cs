@@ -387,8 +387,8 @@ namespace ProceduralInterior.FunctionLib
                     interior.Borders[borderIndex] = newDoor;
 
                     // flag the samples on both sides of the door as reserved
-                    interior.Grid[newDoor.RoomA.Value.x, newDoor.RoomA.Value.y].State = SampleState.RESERVED;
-                    interior.Grid[newDoor.RoomB.Value.x, newDoor.RoomB.Value.y].State = SampleState.RESERVED;
+                    interior.Grid[newDoor.RoomA.Value.x, newDoor.RoomA.Value.y].AddFlag(SampleFlags.RESERVED);
+                    interior.Grid[newDoor.RoomB.Value.x, newDoor.RoomB.Value.y].AddFlag(SampleFlags.RESERVED);
 
                     // Add index to the served sample to the Room holding it
                     interior.Rooms[newDoor.RoomA.Key].AddReservedSample(newDoor.RoomA.Value);

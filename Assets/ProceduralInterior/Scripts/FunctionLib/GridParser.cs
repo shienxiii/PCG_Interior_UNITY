@@ -14,10 +14,10 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="grid">grid to parse</param>
         /// <param name="whitelist">sample point to parse</param>
         /// <param name="roomIndex">room index to match</param>
-        /// <param name="statesToMatch">states to match</param>
+        /// <param name="inFlags">states to match</param>
         /// <returns>false if any mismatch is detected, true if all check passed</returns>
         public static bool MatchSampleStates(Sample[,] grid, List<Vector2Int> whitelist,
-                                                    int roomIndex, params SampleState[] statesToMatch)
+                                                    int roomIndex, SampleFlags inFlags)
         {
             if (grid == null || whitelist == null) return false;
 
@@ -28,18 +28,7 @@ namespace ProceduralInterior.FunctionLib
 
                 Sample sample = grid[point.x, point.y];
 
-                if (sample.RoomIndex != roomIndex) return false;
-
-                bool matchFound = false;
-                foreach (SampleState state in statesToMatch)
-                {
-                    matchFound = state == sample.State;
-                    
-                    if(matchFound)
-                        break;
-                }
-
-                if (!matchFound) return false;
+                if (sample.RoomIndex != roomIndex || !sample.IsAnyFlagSet(inFlags)) return false;
             }
             
             return true;
@@ -94,7 +83,7 @@ namespace ProceduralInterior.FunctionLib
                         points.Remove(next);
 
                     // now we test if we can use it as path
-                    if (sample.State == SampleState.OCCUPIED || sample.State == SampleState.RESERVED_BLOCK)
+                    if (sample.IsFlagSet(SampleFlags.BLOCKING))
                         continue;
 
                     
@@ -113,10 +102,10 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="span">the span to extract</param>
         /// <param name="matchCount">number of true in the return matrix</param>
         /// <param name="roomIndex">room index to match</param>
-        /// <param name="states">sample states to match</param>
+        /// <param name="inFlags">flags to match</param>
         /// <returns>matrix of bool indicating the samples matching the given conditions</returns>
         public static bool[,] ExtractSpanWithConditions(Sample[,] grid, GridSpan span, out int matchCount,
-            int roomIndex, params SampleState[] states)
+            int roomIndex, SampleFlags inFlags = SampleFlags.FREE)
         {
             matchCount = 0;
 
@@ -137,7 +126,7 @@ namespace ProceduralInterior.FunctionLib
 
                     if (sample != null &&
                         sample.RoomIndex == roomIndex &&
-                        SampleStateMatch(sample, states))
+                        sample.IsAnyFlagSet(inFlags))
                     {
                         matrix[u, v] = true;
                         matchCount++;
@@ -249,21 +238,6 @@ namespace ProceduralInterior.FunctionLib
             Vector2Int dimension = new Vector2Int(maxWidth, maxHeight);
 
             return dimension;
-        }
-
-        /// <summary>
-        /// Parse a single Sample and see if it mathes any of the SampleState provided
-        /// </summary>
-        /// <param name="sample">Sample to test</param>
-        /// <param name="states">SampleStates to match</param>
-        /// <returns></returns>
-        public static bool SampleStateMatch(Sample sample, params SampleState[] states)
-        {
-            foreach (SampleState state in states)
-                if (sample.State == state)
-                    return true;
-
-            return false;
         }
 
         // Check if point is within the given grid

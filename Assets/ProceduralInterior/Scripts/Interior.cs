@@ -173,16 +173,17 @@ namespace ProceduralInterior
         public void SeedInterior(int inRoomSeed, int inFurnishingSeed)
         {
             #if UNITY_EDITOR
-                if (_applySeed)
+                if (!_applySeed)
                 {
-                    _samplingRandom = new System.Random(_debugRoomSeed);
-                    _furnishingRandom = new System.Random(_debugFurnishingSeed);
-                    return;
+                    _debugRoomSeed = inRoomSeed;
+                    _debugFurnishingSeed = inFurnishingSeed;
                 }
+
+                
             #endif
             
-            _samplingRandom = new System.Random(inRoomSeed);
-            _furnishingRandom = new System.Random(inFurnishingSeed);
+            _samplingRandom = new System.Random(_debugRoomSeed);
+            _furnishingRandom = new System.Random(_debugFurnishingSeed);
         }
 
         public void SetTheme(InteriorTheme inTheme)
@@ -219,10 +220,10 @@ namespace ProceduralInterior
                 
                 float structure = stopwatch.ElapsedMilliseconds;
 
-                for (int i = 0; i < _rooms.Count && _debugTheme != null; i++)
+                /*for (int i = 0; i < _rooms.Count && _debugTheme != null; i++)
                 {
                     RoomFurnisher.FurnishRoom(this, i, _debugTheme);
-                }
+                }*/
                 
                 stopwatch.Stop();
                 
@@ -264,23 +265,27 @@ namespace ProceduralInterior
                         Sample sample = _grid[x, y];
                         
                         if(sample == null) continue;
-                        
-                        switch(sample.State)
+
+                        // remove the flags we don't need
+                        SampleFlags flags = sample.Flags;
+                        flags &= ~(SampleFlags.WALL | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
+
+                        switch(flags)
                         {
-                            case SampleState.FREE:
+                            case SampleFlags.FREE:
                                 Gizmos.color = Color.gray;
                                 break;
-                            case SampleState.WALKABLE:
-                                Gizmos.color = Color.cyan;
-                                break;
-                            case SampleState.RESERVED:
+                            case SampleFlags.RESERVED:
                                 Gizmos.color = Color.green;
                                 break;
-                            case SampleState.RESERVED_BLOCK:
-                                Gizmos.color = Color.orange;
-                                break;
-                            case SampleState.OCCUPIED:
+                            case SampleFlags.BLOCKING:
                                 Gizmos.color = Color.red;
+                                break;
+                            case SampleFlags.PATH:
+                                Gizmos.color = Color.cyan;
+                                break;
+                            case (SampleFlags.BLOCKING | SampleFlags.RESERVED):
+                                Gizmos.color = Color.orange;
                                 break;
                         }
 
@@ -342,7 +347,7 @@ namespace ProceduralInterior
                             Vector3 point = GridPointToWorldPoint(reserved);
                             Vector3 size = new Vector3(settings.SampleDimension.x - 0.35f, 0.2f, settings.SampleDimension.x - 0.35f);
 
-                            Gizmos.color = sample.State == SampleState.RESERVED ? Color.green : Color.red;
+                            Gizmos.color = sample.IsFlagSet(SampleFlags.RESERVED) ? Color.green : Color.red;
                             Gizmos.DrawCube(point, size);
                             Gizmos.color = room.debugColor;
                             Gizmos.DrawSphere(point, 0.4f);

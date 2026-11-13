@@ -6,7 +6,7 @@ using UnityEngine;
 // Static class used to handle filling the room 
 namespace ProceduralInterior.FunctionLib
 {
-    public static class RoomFurnisher
+    /*public static class RoomFurnisher
     {
         public static void FurnishRoom(Interior interior, int inRoomIndex, RoomTheme inTheme)
         {
@@ -20,23 +20,23 @@ namespace ProceduralInterior.FunctionLib
             List<GridSpan> spaces = room.Spaces; // spaces in the room
 
             // go through the main furniture to spawn
-            foreach (Furniture mPrefab in inTheme.Main)
+            foreach (FurnishingBase mPrefab in inTheme.Main)
             {
                 if (!mPrefab) continue;
 
-                Furniture furnitureInst = TrySpawn(interior, inRoomIndex, mPrefab, spaces);
+                FurnishingBase instance = TrySpawn(interior, inRoomIndex, mPrefab, spaces);
             
-                if(furnitureInst)
-                    room.AddFurniture(furnitureInst);
+                if(instance)
+                    room.AddFurniture(instance);
             }
         }
 
-        private static Furniture TrySpawn(Interior interior, int inRoomIndex, Furniture inPrefab, List<GridSpan> inAvailableSpaces)
+        private static FurnishingBase TrySpawn(Interior interior, int inRoomIndex, FurnishingBase inPrefab, List<GridSpan> inAvailableSpaces)
         {
-            Vector2Int furnitureDim = inPrefab.GetBlockingDimension();
+            Vector2Int furnishingDim = inPrefab.BlockSpan.GetDimension();
             
             // filter out spaces that are unable to fit the furniture
-            Dictionary<int, List<int>> validSpaces = FilterSpaceToFitDimension(inAvailableSpaces, furnitureDim);
+            Dictionary<int, List<int>> validSpaces = FilterSpaceToFitDimension(inAvailableSpaces, furnishingDim);
             List<int> keys = validSpaces.Keys.ToList();
         
             if (validSpaces.Count == 0) return null;
@@ -46,14 +46,14 @@ namespace ProceduralInterior.FunctionLib
             {
                 int key = SamplerHelperFunctions.GetRandomElement(keys, interior.FurnishingRandom, true);
 
-                Furniture instance = TrySpawnInSpace(interior, inRoomIndex, inPrefab, inAvailableSpaces[key], validSpaces[key], interior.FurnishingRandom);
+                FurnishingBase instance = TrySpawnInSpace(interior, inRoomIndex, inPrefab, inAvailableSpaces[key], validSpaces[key], interior.FurnishingRandom);
                 
                 if (instance != null)
                 {
                     // recalculate the space and append to availableSpaces
                     List<GridSpan> remainingSpace = SpaceGenerator.GetSpacesInSpan(interior.Grid,
                         inAvailableSpaces[key],
-                        inRoomIndex,
+                        inRoomIndex, SampleFlags.FREE | 
                         SampleState.FREE,
                         SampleState.RESERVED,
                         SampleState.WALKABLE);
@@ -71,8 +71,8 @@ namespace ProceduralInterior.FunctionLib
             return null;
         }
 
-        private static Furniture TrySpawnInSpace(Interior interior, int inRoomIndex,
-            Furniture inPrefab, GridSpan inSpace,
+        private static FurnishingBase TrySpawnInSpace(Interior interior, int inRoomIndex,
+            FurnishingBase inPrefab, GridSpan inSpace,
             List<int> inPlausibleRotations,
             System.Random inRandom)
         {
@@ -145,7 +145,7 @@ namespace ProceduralInterior.FunctionLib
             Sample[,] grid = interior.Grid;
             Room room = interior.Rooms[inRoomIndex];
             
-            Dictionary<Vector2Int, SampleState> prevStates = new();
+            Dictionary<Vector2Int, SampleFlags> prevStates = new();
             
             ToggleSamplesState(grid, inRoomIndex, inOccupies, prevStates, SampleState.OCCUPIED, SampleState.FREE);
             ToggleSamplesState(grid, inRoomIndex, inWalkables, prevStates, SampleState.WALKABLE, SampleState.FREE);
@@ -174,10 +174,10 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="toState">state to toggle to</param>
         /// <param name="fromStates">states the Sample at the points need to match</param>
         private static void ToggleSamplesState(Sample[,] inGrid, int inRoomIndex, List<Vector2Int> inPoints,
-                                                Dictionary<Vector2Int, SampleState> prevStatesCache,
-                                                SampleState toState, params SampleState[] fromStates)
+                                                Dictionary<Vector2Int, SampleFlags> prevStatesCache,
+                                                SampleFlags toState, SampleFlags fromStates)
         {
-            if (inGrid == null || inPoints == null || fromStates.Length == 0) return;
+            if (inGrid == null || inPoints == null) return;
 
             foreach (Vector2Int point in inPoints)
             {
@@ -188,14 +188,14 @@ namespace ProceduralInterior.FunctionLib
 
                 Sample sample = inGrid[point.x, point.y];
                 
-                if(sample.RoomIndex != inRoomIndex || !GridParser.SampleStateMatch(sample, fromStates))
+                if(sample.RoomIndex != inRoomIndex || !sample.IsAnyFlagSet(fromStates))
                     continue;
 
                 // add to cache
-                prevStatesCache.Add(point, sample.State);
+                prevStatesCache.Add(point, sample.Flags);
                 
                 Debug.Log("Updating state");
-                sample.State = toState;
+                sample.AddFlag(toState);
             }
         }
         
@@ -209,7 +209,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="inRotation">the rotation to be applied</param>
         /// <param name="rotatedSpan">Min offset</param>
         /// <returns>the available wiggle space after the rotation</returns>
-        private static Vector2Int GetPostRotationSpanAndWiggleSpace(Furniture inPrefab, GridSpan inSpace, int inRotation, out GridSpan rotatedSpan)
+        private static Vector2Int GetPostRotationSpanAndWiggleSpace(FurnishingBase inPrefab, GridSpan inSpace, int inRotation, out GridSpan rotatedSpan)
         {
             // Calculate the rotated span and determine the centerOffset
             rotatedSpan = GridMathLibrary.RotateSpan(inRotation, inPrefab.BlockSpan);
@@ -220,7 +220,7 @@ namespace ProceduralInterior.FunctionLib
             return inSpace.GetDimension() - furnitureDim;
         }
 
-        private static void GetSamplePointsToConsume(Furniture inPrefab, int inRotation, Vector2Int inSpawnPoint,
+        private static void GetSamplePointsToConsume(FurnishingBase inPrefab, int inRotation, Vector2Int inSpawnPoint,
             out List<Vector2Int> outOccupies,
             out List<Vector2Int> outWalkables,
             out List<Vector2Int> outReserves,
@@ -280,5 +280,5 @@ namespace ProceduralInterior.FunctionLib
         }
 
     
-    }
+    }*/
 }

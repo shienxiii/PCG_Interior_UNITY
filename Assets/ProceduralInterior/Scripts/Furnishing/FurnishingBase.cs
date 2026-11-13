@@ -4,28 +4,23 @@ using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
 
+[System.Serializable]
+public struct FurnishingSample
+{
+    public Vector2Int Point;
+    public SampleFlags Flags;
+}
+
 public class FurnishingBase : MonoBehaviour
 {
     // This GridSpan is made up of all _occupy, _reserves and _blocking points
     private GridSpan _blockSpan;
 
-    [SerializeField, Tooltip("Sample points this furniture need to occupy, relative to this object's transform")]
-    private List<Vector2Int> _occupy;
-        
-    [SerializeField, Tooltip("Sample points around this furniture to mark as walkable, preventing the points from being occupied while ensuring it's walkable.")]
-    private List<Vector2Int> _walkables;
-        
-    [SerializeField, Tooltip("Sample points that needs to be reserved to ensure player can reach this object")]
-    private List<Vector2Int> _reserves;
-        
-    [SerializeField, Tooltip("Sample points that needs to be reserved to ensure player can reach this object, treated as non-path")]
-    private List<Vector2Int> _blockingReserves;
-    
+    [SerializeField]
+    private List<FurnishingSample> _samples;
+
     public GridSpan BlockSpan                => _blockSpan;
-    public List<Vector2Int> Occupy           => _occupy;
-    public List<Vector2Int> Walkables        => _walkables;
-    public List<Vector2Int> Reserves         => _reserves;
-    public List<Vector2Int> BlockingReserves => _blockingReserves;
+    public List<FurnishingSample> Samples    => _samples;
 
 #if UNITY_EDITOR
     [SerializeField] private bool _drawDebug = false;
@@ -38,8 +33,34 @@ public class FurnishingBase : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        List<Vector2Int> samples = SamplerHelperFunctions.MergeCollectionsToList(_occupy, _reserves, _blockingReserves);
-        _blockSpan = new GridSpan(samples);
+        if (_samples == null) return;
+        
+        // Calculate the blocking span
+        SampleFlags blockingFlags = SampleFlags.BLOCKING | SampleFlags.RESERVED;
+
+        bool initialized = false;
+        Vector2Int min = Vector2Int.zero, max = Vector2Int.zero;
+        
+        foreach (FurnishingSample sample in _samples)
+        {
+            if ((sample.Flags & blockingFlags) == SampleFlags.FREE)
+                continue;
+
+            if (!initialized)
+            {
+                min = max = sample.Point;
+                initialized = true;
+                continue;
+            }
+
+            min.x = Mathf.Min(min.x, sample.Point.x);
+            min.y = Mathf.Min(min.y, sample.Point.y);
+            
+            max.x = Mathf.Max(max.x, sample.Point.x);
+            max.y = Mathf.Max(max.y, sample.Point.y);
+        }
+        
+        _blockSpan = new GridSpan(min, max);
     }
     
     private void OnDrawGizmos()
@@ -50,42 +71,27 @@ public class FurnishingBase : MonoBehaviour
         {
             _settings = InteriorManager.Settings;
             
-            _sampleSize = new Vector3(_settings.SampleDimension.x - 0.1f, 0.0f, _settings.SampleDimension.x - 0.1f);
-
             if (!_settings) return;
+
+            _sampleSize = new Vector3(_settings.SampleDimension.x - 0.1f, 0.0f, _settings.SampleDimension.x - 0.1f);
         }
         
         Vector3 sampleSize = new Vector3(_settings.SampleDimension.x, 0.0f, _settings.SampleDimension.x);
         int rotQuadrant = (int)((transform.rotation.eulerAngles.y + 0.1f) / 90.0f) % 4;
         int yRotationEuler = rotQuadrant * 90;
-        
-        List<Vector2Int> occupy   = GridMathLibrary.RotatePointsAndOffset(yRotationEuler, Vector2Int.zero, _occupy);
-        List<Vector2Int> walkable = GridMathLibrary.RotatePointsAndOffset(yRotationEuler, Vector2Int.zero, _walkables);
-        List<Vector2Int> reserve  = GridMathLibrary.RotatePointsAndOffset(yRotationEuler, Vector2Int.zero, _reserves);
-        List<Vector2Int> bReserve = GridMathLibrary.RotatePointsAndOffset(yRotationEuler, Vector2Int.zero, _blockingReserves);
 
-        DrawDebugSamples(occupy, Color.red, sampleSize);
-        DrawDebugSamples(walkable, Color.cyan, sampleSize);
-        DrawDebugSamples(reserve, Color.green, sampleSize);
-        DrawDebugSamples(bReserve, Color.yellow, sampleSize);
-        
-        DebugDrawSpan();
-    }
-    
-    private void DrawDebugSamples(List<Vector2Int> samples, Color debugColor, Vector3 sampleSize)
-    {
-        Gizmos.color = debugColor;
-
-        if (samples != null)
+        foreach (FurnishingSample sample in _samples)
         {
-            foreach (Vector2Int point in samples)
-            {
-                Vector3 offset = new Vector3(point.x * sampleSize.x, 0.0f, point.y * sampleSize.x);
-                Vector3 pos = transform.position + offset;
-
-                Gizmos.DrawCube(pos, sampleSize);
-            }
+            SampleFlags flags = sample.Flags;
+            Gizmos.color = Sample.GetSampleFlagsColor(flags);
+            Vector2Int offset = GridMathLibrary.RotatePoint(yRotationEuler, sample.Point);
+            
+            Vector3 pos = transform.position + new Vector3(offset.x * sampleSize.x, 0.0f, offset.y * sampleSize.x);
+            
+            Gizmos.DrawCube(pos, sampleSize);
         }
+
+        DebugDrawSpan();
     }
 
     private void DebugDrawSpan()
