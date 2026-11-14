@@ -77,16 +77,15 @@ namespace ProceduralInterior.FunctionLib
                     // should only proceed to next steps if room index match
                     if (sample.RoomIndex != inRoomIndex)
                         continue;
+                    
+                    // now we test if we can use it as path
+                    if (sample.IsFlagSet(SampleFlags.BLOCKING))
+                        continue;
 
                     // as long as roomIndex match and is part of the reached points, we'll consider it reachable
                     if (points.Contains(next))
                         points.Remove(next);
 
-                    // now we test if we can use it as path
-                    if (sample.IsFlagSet(SampleFlags.BLOCKING))
-                        continue;
-
-                    
                     queue.Enqueue(next);
                 }
             }
@@ -99,36 +98,37 @@ namespace ProceduralInterior.FunctionLib
         /// given GridSpan matching the given roomIndex and SampleStates.
         /// </summary>
         /// <param name="grid">the grid to extract from</param>
-        /// <param name="span">the span to extract</param>
+        /// <param name="span">the span to extract from the grid</param>
         /// <param name="matchCount">number of true in the return matrix</param>
         /// <param name="roomIndex">room index to match</param>
-        /// <param name="inFlags">flags to match</param>
+        /// <param name="inFlags">flags to be matched, only 1 needs to match</param>
+        /// <param name="outFlags">flags to filter out</param>
         /// <returns>matrix of bool indicating the samples matching the given conditions</returns>
         public static bool[,] ExtractSpanWithConditions(Sample[,] grid, GridSpan span, out int matchCount,
-            int roomIndex, SampleFlags inFlags = SampleFlags.FREE)
+            int roomIndex, SampleFlags inFlags = SampleFlags.FREE, SampleFlags outFlags = SampleFlags.FREE)
         {
             matchCount = 0;
 
-            if (grid == null ||
-                !IsPointWithinGrid(grid, span.Min) ||
-                !IsPointWithinGrid(grid, span.Max))
+            if (grid == null || !IsPointWithinGrid(grid, span.Min) || !IsPointWithinGrid(grid, span.Max))
                 return null;
 
             Vector2Int start = span.Min;
             Vector2Int dim = span.GetDimension();
             bool[,] matrix = new bool[dim.x, dim.y];
 
-            for (int u = 0; u < dim.x; u++)
+            for (int x = 0; x < dim.x; x++)
             {
-                for (int v = 0; v < dim.y; v++)
+                for (int y = 0; y < dim.y; y++)
                 {
-                    Sample sample = grid[start.x + u, start.y + v];
+                    Sample sample = grid[start.x + x, start.y + y];
+                    if (sample == null) continue;
+                    
+                    bool outFlagFound = outFlags != SampleFlags.FREE && sample.IsAnyFlagSet(outFlags);
 
-                    if (sample != null &&
-                        sample.RoomIndex == roomIndex &&
-                        sample.IsAnyFlagSet(inFlags))
+                    if (sample.RoomIndex == roomIndex &&
+                        sample.IsAnyFlagSet(inFlags) && !outFlagFound)
                     {
-                        matrix[u, v] = true;
+                        matrix[x, y] = true;
                         matchCount++;
                     }
                 }

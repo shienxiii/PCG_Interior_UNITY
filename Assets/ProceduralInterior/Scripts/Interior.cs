@@ -220,10 +220,10 @@ namespace ProceduralInterior
                 
                 float structure = stopwatch.ElapsedMilliseconds;
 
-                /*for (int i = 0; i < _rooms.Count && _debugTheme != null; i++)
+                for (int i = 0; i < _rooms.Count && _debugTheme != null; i++)
                 {
                     RoomFurnisher.FurnishRoom(this, i, _debugTheme);
-                }*/
+                }
                 
                 stopwatch.Stop();
                 
@@ -265,29 +265,8 @@ namespace ProceduralInterior
                         Sample sample = _grid[x, y];
                         
                         if(sample == null) continue;
-
-                        // remove the flags we don't need
-                        SampleFlags flags = sample.Flags;
-                        flags &= ~(SampleFlags.WALL | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
-
-                        switch(flags)
-                        {
-                            case SampleFlags.FREE:
-                                Gizmos.color = Color.gray;
-                                break;
-                            case SampleFlags.RESERVED:
-                                Gizmos.color = Color.green;
-                                break;
-                            case SampleFlags.BLOCKING:
-                                Gizmos.color = Color.red;
-                                break;
-                            case SampleFlags.PATH:
-                                Gizmos.color = Color.cyan;
-                                break;
-                            case (SampleFlags.BLOCKING | SampleFlags.RESERVED):
-                                Gizmos.color = Color.orange;
-                                break;
-                        }
+                        
+                        Gizmos.color = Sample.GetSampleFlagsColor(sample.Flags);
 
                         Vector3 center = GridPointToWorldPoint(x, y);
                         Gizmos.DrawCube(center, size);

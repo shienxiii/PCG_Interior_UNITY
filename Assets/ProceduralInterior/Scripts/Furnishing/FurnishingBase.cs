@@ -9,11 +9,18 @@ public struct FurnishingSample
 {
     public Vector2Int Point;
     public SampleFlags Flags;
+
+    public FurnishingSample(Vector2Int inPoint, SampleFlags inFlag)
+    {
+        Point = inPoint;
+        Flags = inFlag;
+    }
 }
 
 public class FurnishingBase : MonoBehaviour
 {
     // This GridSpan is made up of all _occupy, _reserves and _blocking points
+    [SerializeField]
     private GridSpan _blockSpan;
 
     [SerializeField]
@@ -28,6 +35,28 @@ public class FurnishingBase : MonoBehaviour
     private Vector3 _sampleSize;
     private Vector3 _wallSize;
 #endif
+
+    /// <summary>
+    /// Return all this furnishing's samples with rotation and offset appled.
+    /// NOTE: Offset is applied AFTER rotation
+    /// </summary>
+    /// <param name="rotation"></param>
+    /// <param name="offset"></param>
+    /// <returns></returns>
+    public List<FurnishingSample> GetSamplesRotateAndOffset(int rotation, Vector2Int offset)
+    {
+        List<FurnishingSample> outSamples = new();
+
+        foreach (FurnishingSample sample in _samples)
+        {
+            Vector2Int point = GridMathLibrary.RotatePoint(rotation, sample.Point);
+            point += offset;
+            
+            outSamples.Add(new FurnishingSample(point, sample.Flags));
+        }
+
+        return outSamples;
+    }
     
     
 #if UNITY_EDITOR
@@ -82,8 +111,7 @@ public class FurnishingBase : MonoBehaviour
 
         foreach (FurnishingSample sample in _samples)
         {
-            SampleFlags flags = sample.Flags;
-            Gizmos.color = Sample.GetSampleFlagsColor(flags);
+            Gizmos.color = Sample.GetSampleFlagsColor(sample.Flags);
             Vector2Int offset = GridMathLibrary.RotatePoint(yRotationEuler, sample.Point);
             
             Vector3 pos = transform.position + new Vector3(offset.x * sampleSize.x, 0.0f, offset.y * sampleSize.x);

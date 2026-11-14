@@ -17,27 +17,21 @@ MonoBehaviour:
     MinRoomCount: 15
     MaxRoomCount: 20
   - Prefabs: {fileID: 4906494016395526968, guid: a7f8f75cdbc9b4a4c99d92b188daf9e1, type: 3}
-    MinRoomCount: 10
-    MaxRoomCount: 15
+    MinRoomCount: 13
+    MaxRoomCount: 17
   _defaultGround:
     _prefab: {fileID: 1847223854238304986, guid: db6df5fd634570d4399c39263c1e2ff1, type: 3}
     _dimension: {x: 1, y: 1, z: 1}
-    _material: {fileID: 0}
   _defaultWall:
     _prefab: {fileID: 1847223854238304986, guid: 4c46a9b313cb2874dbff056c01b9c387, type: 3}
     _dimension: {x: 2, y: 3, z: 2}
-    _material: {fileID: 0}
   _defaultDoorWall:
     _prefab: {fileID: 1847223854238304986, guid: c34956e9ae199f549b1ef71141312c7a, type: 3}
     _dimension: {x: 2, y: 3, z: 2}
-    _material: {fileID: 0}
   _defaultCeiling:
     _prefab: {fileID: 0}
     _dimension: {x: 0, y: 0, z: 0}
-    _material: {fileID: 0}
   _sampleDimension: {x: 2, y: 3}
-  _minRoomCount: 10
-  _maxRoomCount: 15
   _roomSizeOffset: 5
   _minSamplesPerRoom: 4
   _offsetWallEndPoints: 1

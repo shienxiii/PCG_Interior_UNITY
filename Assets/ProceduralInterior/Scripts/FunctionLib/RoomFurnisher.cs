@@ -6,7 +6,7 @@ using UnityEngine;
 // Static class used to handle filling the room 
 namespace ProceduralInterior.FunctionLib
 {
-    /*public static class RoomFurnisher
+    public static class RoomFurnisher
     {
         public static void FurnishRoom(Interior interior, int inRoomIndex, RoomTheme inTheme)
         {
@@ -50,19 +50,16 @@ namespace ProceduralInterior.FunctionLib
                 
                 if (instance != null)
                 {
-                    // recalculate the space and append to availableSpaces
-                    List<GridSpan> remainingSpace = SpaceGenerator.GetSpacesInSpan(interior.Grid,
-                        inAvailableSpaces[key],
-                        inRoomIndex, SampleFlags.FREE | 
-                        SampleState.FREE,
-                        SampleState.RESERVED,
-                        SampleState.WALKABLE);
+                    List<GridSpan> remainingSpaces = new();
+
+                    SpaceGenerator.CalculateSpacesInSpan(interior.Grid, inAvailableSpaces[key], remainingSpaces, inRoomIndex,
+                                                            SampleFlags.FREE, SampleFlags.BLOCKING | SampleFlags.CULL_FLOOR);
 
                     // remove the space used from availableSpaces
                     inAvailableSpaces.RemoveAt(key);
                 
                     // add remainingSpaces to availableSpaces
-                    inAvailableSpaces.AddRange(remainingSpace);
+                    inAvailableSpaces.AddRange(remainingSpaces);
                 
                     return instance;
                 }
@@ -71,7 +68,7 @@ namespace ProceduralInterior.FunctionLib
             return null;
         }
 
-        private static FurnishingBase TrySpawnInSpace(Interior interior, int inRoomIndex,
+        private static FurnishingBase TrySpawnInSpace(Interior interior, int roomIndex,
             FurnishingBase inPrefab, GridSpan inSpace,
             List<int> inPlausibleRotations,
             System.Random inRandom)
@@ -89,28 +86,31 @@ namespace ProceduralInterior.FunctionLib
         
             // calculate where the (0,0) of the furniture will be located
             Vector2Int spawnPoint = spawnOffset + (furnitureSpan.Min * -1);
-        
-            GetSamplePointsToConsume(inPrefab, yRotation, spawnPoint,
-                                    out List<Vector2Int> occupies,
-                                    out List<Vector2Int> walkables,
-                                    out List<Vector2Int> reserves,
-                                    out List<Vector2Int> blockingReserves);
-        
-            // check if furniture space will overlap any important samples it shouldn't overlap
-            bool occupyCheck = GridParser.MatchSampleStates(grid, occupies, inRoomIndex, SampleState.FREE);
-            bool reserveCheck = GridParser.MatchSampleStates(grid, reserves, inRoomIndex, SampleState.FREE, SampleState.RESERVED, SampleState.WALKABLE);
-            bool bReserveCheck = GridParser.MatchSampleStates(grid, blockingReserves, inRoomIndex, SampleState.FREE);
-            
-            // don't spawn if overlap check fails
-            // TODO: Figure out if we can fix it but shifting position
-            if (!occupyCheck || !reserveCheck || !bReserveCheck) return null;
+
+            List<FurnishingSample> samples = inPrefab.GetSamplesRotateAndOffset(yRotation, spawnPoint);
+
+            bool invalidOverlapFound = false;
+            for (int i = 0; i < samples.Count && !invalidOverlapFound; i++)
+            {
+                FurnishingSample sample = samples[i];
+                
+                // check to make sure blocking samples to not overlap reserved or other blocking samples
+                if (sample.Flags.IsFlagSet(SampleFlags.BLOCKING))
+                {
+                    Sample target = grid[sample.Point.x, sample.Point.y];
+                    
+                    if (target == null || target.IsAnyFlagSet(SampleFlags.BLOCKING | SampleFlags.RESERVED | SampleFlags.CULL_FLOOR))
+                        invalidOverlapFound = true;
+                }
+            }
+            if (invalidOverlapFound) return null;
 
             // Final check: Check that the path to be taken will not block any path of the reserved or blocking reserved sample point 
-            bool canSpawn = TryToggleStates(interior, inRoomIndex, occupies, walkables, reserves, blockingReserves);
+            bool canSpawn = TryToggleStates(interior, roomIndex, samples);
 
             
 
-            Furniture instance = null;
+            FurnishingBase instance = null;
 
             if (canSpawn)
             {
@@ -120,7 +120,7 @@ namespace ProceduralInterior.FunctionLib
                 instance = UnityEngine.Object.Instantiate(inPrefab, position, rotation);
             }
             else if (inPlausibleRotations.Count > 0)
-                instance = TrySpawnInSpace(interior, inRoomIndex, inPrefab, inSpace, inPlausibleRotations, inRandom);
+                instance = TrySpawnInSpace(interior, roomIndex, inPrefab, inSpace, inPlausibleRotations, inRandom);
 
             return instance;
         }
@@ -129,76 +129,45 @@ namespace ProceduralInterior.FunctionLib
         /// Attempt to toggle the states in the provided points and check that points being toggled
         /// will not prevent all the previously and newly reserved points from being reachable
         /// </summary>
-        /// <param name="interior"></param>
-        /// <param name="inRoomIndex"></param>
-        /// <param name="inOccupies"></param>
-        /// <param name="inWalkables"></param>
-        /// <param name="inReserves"></param>
-        /// <param name="inBlockingReserves"></param>
+        /// <param name="grid"></param>
+        /// <param name="roomIndex"></param>
+        /// <param name="samples"></param>
         /// <returns></returns>
-        private static bool TryToggleStates(Interior interior, int inRoomIndex,
-                                            List<Vector2Int> inOccupies, List<Vector2Int> inWalkables,
-                                            List<Vector2Int> inReserves, List<Vector2Int> inBlockingReserves)
+        private static bool TryToggleStates(Interior interior, int roomIndex, List<FurnishingSample> samples)
         {
-            if (!interior) return false;
-            
+            if (interior == null) return false;
+
             Sample[,] grid = interior.Grid;
-            Room room = interior.Rooms[inRoomIndex];
+            Room room = interior.Rooms[roomIndex];
             
-            Dictionary<Vector2Int, SampleFlags> prevStates = new();
+            // cache for points 
+            List<Vector2Int> points = new(samples.Count);
+            List<SampleFlags> prevFlags = new(samples.Count);
             
-            ToggleSamplesState(grid, inRoomIndex, inOccupies, prevStates, SampleState.OCCUPIED, SampleState.FREE);
-            ToggleSamplesState(grid, inRoomIndex, inWalkables, prevStates, SampleState.WALKABLE, SampleState.FREE);
-            ToggleSamplesState(grid, inRoomIndex, inReserves, prevStates, SampleState.RESERVED, SampleState.FREE, SampleState.WALKABLE);
-            ToggleSamplesState(grid, inRoomIndex, inBlockingReserves, prevStates, SampleState.RESERVED_BLOCK, SampleState.FREE);
+            foreach (FurnishingSample s in samples)
+            {
+                Sample sample = grid[s.Point.x, s.Point.y];
+                if(sample == null || sample.RoomIndex != roomIndex) continue;
+                
+                points.Add(s.Point);
+                prevFlags.Add(s.Flags);
+                
+                sample.AddFlag(s.Flags);
+            }
+            
+            
             
             // Compile all reserved samples to a reserved samples to a hashset to check reachability
-            HashSet<Vector2Int> reachablePoints = SamplerHelperFunctions.MergeCollectionsToHashSet(inReserves, inBlockingReserves, room.Reserved);
-            bool allPointsReachable = GridParser.ArePointsReachable(grid, inRoomIndex, reachablePoints);
+            HashSet<Vector2Int> reachablePoints = SamplerHelperFunctions.MergeCollectionsToHashSet(points, room.Reserved);
+            bool allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, reachablePoints);
             
             if(!allPointsReachable)
-                foreach (KeyValuePair<Vector2Int, SampleState> state in prevStates)
-                    grid[state.Key.x, state.Key.y].State = state.Value;
+                for(int i = 0; i < points.Count; i++)
+                    grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);
             
             return allPointsReachable;
         }
 
-        /// <summary>
-        /// Toggle the state of all samples in the provided points from the provided grid
-        /// if and only if they match the room index and the from states
-        /// </summary>
-        /// <param name="inGrid">The main grid</param>
-        /// <param name="inRoomIndex">room index to match</param>
-        /// <param name="inPoints">list of points to toggle</param>
-        /// <param name="prevStatesCache">Dictionary to cache the previous state of all toggled samples</param>
-        /// <param name="toState">state to toggle to</param>
-        /// <param name="fromStates">states the Sample at the points need to match</param>
-        private static void ToggleSamplesState(Sample[,] inGrid, int inRoomIndex, List<Vector2Int> inPoints,
-                                                Dictionary<Vector2Int, SampleFlags> prevStatesCache,
-                                                SampleFlags toState, SampleFlags fromStates)
-        {
-            if (inGrid == null || inPoints == null) return;
-
-            foreach (Vector2Int point in inPoints)
-            {
-                // There's still some cases where certain target sample states
-                // may not be considered prior to this stage but we're not failing anything at this stage
-                if(!GridParser.IsValidPoint(inGrid, point))
-                    continue;
-
-                Sample sample = inGrid[point.x, point.y];
-                
-                if(sample.RoomIndex != inRoomIndex || !sample.IsAnyFlagSet(fromStates))
-                    continue;
-
-                // add to cache
-                prevStatesCache.Add(point, sample.Flags);
-                
-                Debug.Log("Updating state");
-                sample.AddFlag(toState);
-            }
-        }
-        
         /// <summary>
         /// Calculate available wiggle space for the given Furniture in the given space
         /// after a rotation is applied as well as determine the center point offset of
@@ -218,18 +187,6 @@ namespace ProceduralInterior.FunctionLib
             
             // calculate how much space we can move the furniture around this space
             return inSpace.GetDimension() - furnitureDim;
-        }
-
-        private static void GetSamplePointsToConsume(FurnishingBase inPrefab, int inRotation, Vector2Int inSpawnPoint,
-            out List<Vector2Int> outOccupies,
-            out List<Vector2Int> outWalkables,
-            out List<Vector2Int> outReserves,
-            out List<Vector2Int> outBlockingReserves)
-        {
-            outOccupies         = GridMathLibrary.RotatePointsAndOffset(inRotation, inSpawnPoint, inPrefab.Occupy);
-            outWalkables        = GridMathLibrary.RotatePointsAndOffset(inRotation, inSpawnPoint, inPrefab.Walkables);
-            outReserves         = GridMathLibrary.RotatePointsAndOffset(inRotation, inSpawnPoint, inPrefab.Reserves);
-            outBlockingReserves = GridMathLibrary.RotatePointsAndOffset(inRotation, inSpawnPoint, inPrefab.BlockingReserves);
         }
 
         /// <summary>
@@ -279,6 +236,5 @@ namespace ProceduralInterior.FunctionLib
             return inMinDim.x <= inSpaceDim.x && inMinDim.y <= inSpaceDim.y;
         }
 
-    
-    }*/
+    }
 }

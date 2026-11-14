@@ -23,11 +23,11 @@ namespace ProceduralInterior
         private List<GameObject> _structures     = new(); // GameObjects making up this Room, mainly the walls, floors and ceiling
         private Dictionary<int, int> _doorWalls  = new(); // Key: Index of next room | Value: wall index in owning Interior for the door
 
-        public GridSpan Span              => _span;
-        public List<GridSpan> Spaces      => _spaces;
-        public List<int> Borders          => _borders;
-        public List<Wall> Walls           => _walls;
-        public List<Vector2Int> Reserved  => _reserved;
+        public GridSpan Span                  => _span;
+        public List<GridSpan> Spaces          => _spaces;
+        public List<int> Borders              => _borders;
+        public List<Wall> Walls               => _walls;
+        public List<Vector2Int> Reserved      => _reserved;
         public Dictionary<int, int> DoorWalls => _doorWalls;
 
         // Temporary Dictionary to the list of walls that can be converted to a door to another room
@@ -53,22 +53,7 @@ namespace ProceduralInterior
                 return;
             }
 
-            // Generate Space data
-            Vector2Int start = samples[0];
-            Vector2Int end   = samples[0];
-
-            for (int i = 1; i < samples.Count; i++)
-            {
-                Vector2Int p = samples[i];
-
-                start.x = p.x < start.x ? p.x : start.x;
-                start.y = p.y < start.y ? p.y : start.y;
-
-                end.x = p.x > end.x ? p.x : end.x;
-                end.y = p.y > end.y ? p.y : end.y;
-            }
-
-            _span = new GridSpan(start, end);
+            _span = new GridSpan(samples);
         }
 
         public void AddNeighbourForRoom(int connectingRoom, int wallIndex)

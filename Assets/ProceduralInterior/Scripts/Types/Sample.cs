@@ -23,7 +23,33 @@ namespace ProceduralInterior.Types
         WALL         = 1 << 3,
         CULL_FLOOR   = 1 << 6,
         CULL_CEILING = 1 << 7
+    }
+
+    public static class SampleFlagsOperations
+    {
+
+        /// <summary>
+        /// Returns true if AT LEAST ONE of the given flags is set.
+        /// </summary>
+        public static bool IsAnyFlagSet(this SampleFlags value, SampleFlags inFlag)
+        {
+            if (inFlag == SampleFlags.FREE)
+                return value == SampleFlags.FREE;
+            
+            return (value & inFlag) != SampleFlags.FREE;
+        }
         
+        /// <summary>
+        /// Returns true if the given flag is currently set.
+        /// If multiple flags are passed, returns true if ALL of them are set.
+        /// </summary>
+        public static bool IsFlagSet(this SampleFlags value, SampleFlags inFlag)
+        {
+            if (inFlag == SampleFlags.FREE)
+                return value == SampleFlags.FREE;
+
+            return (value & inFlag) == inFlag;
+        }
     }
 
     // Represents a sample on the grid
@@ -56,15 +82,17 @@ namespace ProceduralInterior.Types
             _flags &= ~inFlag;
         }
 
+        public void OverrideFlag(SampleFlags inFlag)
+        {
+            _flags = inFlag;
+        }
+
         /// <summary>
         /// Returns true if AT LEAST ONE of the given flags is set.
         /// </summary>
         public bool IsAnyFlagSet(SampleFlags inFlag)
         {
-            if (inFlag == SampleFlags.FREE)
-                return _flags == SampleFlags.FREE;
-            
-            return (_flags & inFlag) != SampleFlags.FREE;
+            return _flags.IsAnyFlagSet(inFlag);
         }
         
         /// <summary>
@@ -73,10 +101,7 @@ namespace ProceduralInterior.Types
         /// </summary>
         public bool IsFlagSet(SampleFlags inFlag)
         {
-            if (inFlag == SampleFlags.FREE)
-                return _flags == SampleFlags.FREE;
-
-            return (_flags & inFlag) == inFlag;
+            return _flags.IsFlagSet(inFlag);
         }
 
         public static SampleFlags CreateFlag(SampleFlags flag1, SampleFlags flag2)
@@ -97,6 +122,7 @@ namespace ProceduralInterior.Types
 
         public static Color GetSampleFlagsColor(SampleFlags inFlag)
         {
+            // remove the flags don't need
             inFlag &= ~(SampleFlags.WALL | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
 
             switch(inFlag)
@@ -109,10 +135,12 @@ namespace ProceduralInterior.Types
                     return Color.red;
                 case SampleFlags.PATH:
                     return Color.cyan;
+                case SampleFlags.BLOCKING | SampleFlags.PATH:
+                    return Color.mediumPurple;
                 case (SampleFlags.BLOCKING | SampleFlags.RESERVED):
                     return Color.orange;
                 default:
-                    return Color.violet;
+                    return Color.deepPink;
             }
         }
     }

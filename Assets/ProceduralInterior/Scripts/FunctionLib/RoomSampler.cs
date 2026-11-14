@@ -100,7 +100,9 @@ namespace ProceduralInterior.FunctionLib
                 int roomIndex = interior.Rooms.Count;
                 Room newRoom = new Room(room);
                 interior.Rooms.Add(newRoom);
-                SpaceGenerator.CalculateRoomSpaces(interior, roomIndex);
+                
+                // Calculate the spaces for floor
+                SpaceGenerator.CalculateSpacesInSpan(interior.Grid, newRoom.Span, newRoom.Spaces, roomIndex, SampleFlags.FREE, SampleFlags.CULL_FLOOR);
             }
         }
 
