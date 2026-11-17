@@ -1005,7 +1005,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e6b452712f6e154b9747f2cb03a5cdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProceduralInterior.Interior
-  _assetID: 395d5df3-c3db-4bc2-87a7-7d0dbf850aa6
+  _assetID: ddcb9716-b55e-4993-86c8-65286faf6dff
   _theme: {fileID: 0}
   _areas: {fileID: 1199447386}
   _splineToDebug: 0
@@ -1014,10 +1014,11 @@ MonoBehaviour:
   _debugFurnishingSeed: 1763363651
   _drawSamples: 1
   _drawFloor: 0
-  _drawWall: 0
+  _drawWall: 1
   _drawReserved: 1
   _spawnStructures: 0
   _debugTheme: {fileID: 11400000, guid: 281e0a997b06dfb41b9a7d7d8d9417d0, type: 2}
+  FurnishPoint: []
 --- !u!114 &1199447386
 MonoBehaviour:
   m_ObjectHideFlags: 0

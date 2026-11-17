@@ -86,7 +86,6 @@ namespace ProceduralInterior.FunctionLib
                 if (remainingRoom <= 0 || state.RoomSamples.Count < settings.MinSamplesPerRoom)
                 {
                     int result = TryMeldSamplesToExistingRoom(interior, state, roomCache, roomIndex);
-                    Debug.Log($"Meld attempt {result}");
                     if (result >= 0)
                         continue;
                 }

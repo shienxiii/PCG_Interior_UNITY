@@ -53,6 +53,8 @@ namespace ProceduralInterior
             [SerializeField] private RoomTheme _debugTheme;
         #endif
 
+        public List<Vector2Int> FurnishPoint = new();
+
         /// <summary>
         /// Initialize the grid based on the created splines in the SplineContainer
         /// </summary>
@@ -220,10 +222,7 @@ namespace ProceduralInterior
                 
                 float structure = stopwatch.ElapsedMilliseconds;
 
-                for (int i = 0; i < _rooms.Count && _debugTheme != null; i++)
-                {
-                    RoomFurnisher.FurnishRoom(this, i, _debugTheme);
-                }
+                RoomFurnisher.FurnishInterior(this, _debugTheme);
                 
                 stopwatch.Stop();
                 
