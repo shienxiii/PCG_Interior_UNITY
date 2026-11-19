@@ -56,7 +56,7 @@ namespace ProceduralInterior.FunctionLib
             while (filteredSpaces.Count > 0)
             {
                 FitVariables vars = SamplerHelperFunctions.GetRandomElement(filteredSpaces, interior.FurnishingRandom, true);
-                if (SampleSpaceForFurnishing(interior, furnishing, roomIndex, vars, interior.FurnishingRandom))
+                if (SampleSpaceForFurnishing(interior, furnishing, roomIndex, vars))
                     break;
 
 
@@ -81,7 +81,7 @@ namespace ProceduralInterior.FunctionLib
         }
 
         private static bool SampleSpaceForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex,
-                                                        FitVariables fitVars, System.Random random)
+                                                        FitVariables fitVars)
         {
             Sample[,] grid = interior.Grid;
             GridSpan space = fitVars.Space;
@@ -89,40 +89,10 @@ namespace ProceduralInterior.FunctionLib
             // try every possible FitTransforms until we get a good fitting
             while (fitVars.FitTransforms.Count > 0)
             {
-                FitTransform fit = SamplerHelperFunctions.GetRandomElement(fitVars.FitTransforms, random, true);
+                FitTransform fit = SamplerHelperFunctions.GetRandomElement(fitVars.FitTransforms, interior.FurnishingRandom, true);
+                
+                List<FurnishingSample> samples = TryCalculateSpawnPoint(grid, furnishing, fitVars.Space.Min, in fit, interior.FurnishingRandom);
 
-                Vector2Int maxWiggleSpace = fit.WiggleSpace + Vector2Int.one;
-                
-                // decide the offset to spawn the furniture
-                Vector2Int spawnOffset = space.Min + new Vector2Int(random.Next(maxWiggleSpace.x), random.Next(maxWiggleSpace.y));
-                
-                // calculate where the (0,0) of the furniture will be located
-                GridSpan rotatedSpan = GridMathLibrary.RotateSpan(fit.YRotation, furnishing.BlockSpan);
-                Vector2Int spawnPoint = spawnOffset + (rotatedSpan.Min * -1);
-                
-                List<FurnishingSample> samples = furnishing.GetSamplesRotateAndOffset(fit.YRotation, spawnPoint);
-                
-                bool invalidOverlapFound = false;
-                /*for (int i = 0; i < samples.Count && !invalidOverlapFound; i++)
-                {
-                    FurnishingSample sample = samples[i];
-                    
-                    // check to make sure blocking samples to not overlap reserved or other blocking samples
-                    if (sample.Flags.IsFlagSet(SampleFlags.BLOCKING))
-                    {
-                        Sample target = grid[sample.Point.x, sample.Point.y];
-                    
-                        if (target == null || target.IsAnyFlagSet(SampleFlags.BLOCKING | SampleFlags.RESERVED | SampleFlags.CULL_FLOOR))
-                            invalidOverlapFound = true;
-                    }
-                }*/
-
-                if (invalidOverlapFound)
-                {
-                    Debug.LogWarning("Invalid Overlap");
-                    return false;
-                }
-                
                 Debug.LogWarning("Pass");
                 // Final check: Check that the path to be taken will not block any path of the reserved or blocking reserved sample point 
                 bool canSpawn = TryToggleStates(interior, roomIndex, samples);
@@ -136,6 +106,82 @@ namespace ProceduralInterior.FunctionLib
             return true;
         }
 
+        private static List<FurnishingSample> TryCalculateSpawnPoint(Sample[,] grid, FurnishingBase furnishing, Vector2Int spaceMin,
+                                                    in FitTransform fit, System.Random random)
+        {
+            // calculate the offset to spawn relative to the space
+            Vector2Int maxWiggleSpace = fit.WiggleSpace + Vector2Int.one;
+            Vector2Int offset = new Vector2Int(random.Next(maxWiggleSpace.x), random.Next(maxWiggleSpace.y));
+            
+            // calculate the offset to spawn relative to the grid
+            Vector2Int spawnOffset = spaceMin + offset;
+            
+            // calculate where the (0,0) of the furniture will be located
+            GridSpan rotatedSpan = GridMathLibrary.RotateSpan(fit.YRotation, furnishing.BlockSpan);
+            Vector2Int spawnPoint = spawnOffset + (rotatedSpan.Min * -1);
+            
+            List<FurnishingSample> samples = furnishing.GetSamplesRotateAndOffset(fit.YRotation, spawnPoint);
+
+            // Test for potential overlaps and adjust
+            List<Vector2Int> overlaps = new();
+            foreach (FurnishingSample sample in samples)
+                if (sample.Flags.IsFlagSet(SampleFlags.BLOCKING))
+                {
+                    Sample target = grid[sample.Point.x, sample.Point.y];
+
+                    if (target == null || target.IsAnyFlagSet(SampleFlags.BLOCKING | SampleFlags.RESERVED | SampleFlags.CULL_FLOOR))
+                        overlaps.Add(sample.Point);
+                }
+
+            if (overlaps.Count > 0)
+            {
+                // adjust min and max for rotated span to be compared to overlapSpan
+                rotatedSpan.Min += spawnPoint;
+                rotatedSpan.Max += spawnPoint;
+                
+                GridSpan overlapSpan = new GridSpan(overlaps);
+
+                // compare rotatedSpan with overlapSpan and determine adjustments
+                // calculate adjustment required from rotatedSpan to clear overlapSpan
+                Vector2Int adjustA = overlapSpan.Min - rotatedSpan.Max - Vector2Int.one;
+                Vector2Int adjustB = overlapSpan.Max - rotatedSpan.Min + Vector2Int.one;
+
+                int[] xAdjust = { offset.x, offset.x + adjustA.x, offset.x + adjustB.x };
+                int[] yAdjust = { offset.y, offset.y + adjustA.y, offset.y + adjustB.y };
+
+                foreach (int x in xAdjust)
+                {
+                    if (x < 0 || x >= maxWiggleSpace.x) continue;
+                    foreach (int y in yAdjust)
+                    {
+                        if (y < 0 || y >= maxWiggleSpace.y) continue;
+                        // no need to compare when both 
+                        if (x == 0 && y == 0) continue;
+                    }
+                }
+            }
+                // calculate if we can adjust 
+
+            // check if samples to be blocked are overlapping any other samples marked blocking, reserved or cull floor
+            // try to adjust if possible
+            
+            /*for (int i = 0; i < samples.Count && !invalidOverlapFound; i++)
+                {
+                    FurnishingSample sample = samples[i];
+                    
+                    // check to make sure blocking samples to not overlap reserved or other blocking samples
+                    if (sample.Flags.IsFlagSet(SampleFlags.BLOCKING))
+                    {
+                        Sample target = grid[sample.Point.x, sample.Point.y];
+                    
+                        if (target == null || target.IsAnyFlagSet(SampleFlags.BLOCKING | SampleFlags.RESERVED | SampleFlags.CULL_FLOOR))
+                            invalidOverlapFound = true;
+                    }
+                }*/
+
+            return samples;
+        }
+        
         /// <summary>
         /// Attempt to toggle the states in the provided points and check that points being toggled
         /// will not prevent all the previously and newly reserved points from being reachable

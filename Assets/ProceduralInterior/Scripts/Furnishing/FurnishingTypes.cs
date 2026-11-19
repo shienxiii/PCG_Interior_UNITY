@@ -3,6 +3,19 @@ using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
 
+[System.Serializable]
+public struct FurnishingSample
+{
+    public Vector2Int Point;
+    public SampleFlags Flags;
+
+    public FurnishingSample(Vector2Int inPoint, SampleFlags inFlag)
+    {
+        Point = inPoint;
+        Flags = inFlag;
+    }
+}
+
 public struct FitTransform
 {
     public int YRotation; // Rotation to apply on Y-axis of the furnishing
