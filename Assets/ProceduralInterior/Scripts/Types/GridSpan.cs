@@ -76,5 +76,11 @@ namespace ProceduralInterior.Types
                    point.y >= Mathf.Min(Min.y, Max.y) &&
                    point.y <= Mathf.Max(Min.y, Max.y);
         }
+
+        public void ApplyOffset(Vector2Int inOffset)
+        {
+            Min += inOffset;
+            Max += inOffset;
+        }
     }
 }

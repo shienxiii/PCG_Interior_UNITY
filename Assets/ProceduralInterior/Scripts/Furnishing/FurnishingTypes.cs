@@ -20,13 +20,13 @@ public struct FitTransform
 {
     public int YRotation; // Rotation to apply on Y-axis of the furnishing
     public Vector2Int CenterOffset; // Offset to center of the furnishing after YRotation is applied
-    public Vector2Int WiggleSpace; // Available wiggle space after YRotation is applied
+    public Vector2Int MaxOffset; // Available space after YRotation is applied
 
-    public FitTransform(int inRotation, Vector2Int inCenterOffset, Vector2Int inWiggleSpace)
+    public FitTransform(int inRotation, Vector2Int inCenterOffset, Vector2Int inMaxOffset)
     {
         YRotation = inRotation;
         CenterOffset = inCenterOffset;
-        WiggleSpace = inWiggleSpace;
+        MaxOffset = inMaxOffset;
     }
 }
 
@@ -36,7 +36,7 @@ public struct FitVariables
     // This is the space to fit the furnishing into
     public GridSpan Space;
             
-    // rotation and available wiggle room in Space
+    // rotation and available offset in Space
     public readonly List<FitTransform> FitTransforms;
 
     private FitVariables(GridSpan space, List<FitTransform> inPlausibleRotations)
@@ -69,22 +69,22 @@ public struct FitVariables
         List<FitTransform> fitTransforms = new();
         Vector2Int furnishingDim = furnishingSpan.GetDimension();
 
-        FitTransform CreateFit(int yRotation, Vector2Int wiggleSpace)
-            => new FitTransform(yRotation, CalculateCenterOffset(0, furnishingSpan), wiggleSpace);
+        FitTransform CreateFit(int yRotation, Vector2Int inMaxOffset)
+            => new FitTransform(yRotation, CalculateCenterOffset(0, furnishingSpan), inMaxOffset);
 
         if (CanFitInSpace(spaceDim, furnishingDim))
         {
-            Vector2Int wiggleSpace = spaceDim - furnishingDim;
-            fitTransforms.Add(CreateFit(0, wiggleSpace));
-            fitTransforms.Add(CreateFit(180, wiggleSpace));
+            Vector2Int maxOffset = spaceDim - furnishingDim;
+            fitTransforms.Add(CreateFit(0, maxOffset));
+            fitTransforms.Add(CreateFit(180, maxOffset));
         }
 
         Vector2Int rotatedDim = new Vector2Int(furnishingDim.y, furnishingDim.x);
         if (CanFitInSpace(spaceDim, rotatedDim))
         {
-            Vector2Int wiggleSpace = spaceDim - rotatedDim;
-            fitTransforms.Add(CreateFit(90, wiggleSpace));
-            fitTransforms.Add(CreateFit(270, wiggleSpace));
+            Vector2Int maxOffset = spaceDim - rotatedDim;
+            fitTransforms.Add(CreateFit(90, maxOffset));
+            fitTransforms.Add(CreateFit(270, maxOffset));
         }
 
         return fitTransforms;

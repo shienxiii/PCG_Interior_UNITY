@@ -27,13 +27,12 @@ public class FurnishingBase : MonoBehaviour
     /// Return all this furnishing's samples with rotation and offset appled.
     /// NOTE: Offset is applied AFTER rotation
     /// </summary>
-    /// <param name="rotation"></param>
-    /// <param name="offset"></param>
-    /// <returns></returns>
+    /// <param name="rotation">rotation to apply</param>
+    /// <param name="offset">offset to apply post rotation</param>
+    /// <param name="outSamples">list to fill with the applied sample</param>
     public List<FurnishingSample> GetSamplesRotateAndOffset(int rotation, Vector2Int offset)
     {
         List<FurnishingSample> outSamples = new();
-
         foreach (FurnishingSample sample in _samples)
         {
             Vector2Int point = GridMathLibrary.RotatePoint(rotation, sample.Point);
