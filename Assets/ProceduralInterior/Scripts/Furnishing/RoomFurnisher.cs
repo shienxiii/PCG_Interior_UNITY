@@ -30,8 +30,7 @@ namespace ProceduralInterior.FunctionLib
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
             
             bool reachable = GridParser.ArePointsReachable(interior.Grid, roomIndex, Enumerable.ToHashSet(room.Reserved));
-            Debug.Log($"Start sampling room {roomIndex} : {room.Reserved.Count} exit(s) reachable={reachable}");
-            
+
             // go through the main furniture to spawn
             foreach (FurnishingBase prefab in theme.Main)
             {
@@ -43,70 +42,43 @@ namespace ProceduralInterior.FunctionLib
 
         private static void SampleRoomForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex, List<GridSpan> spaces)
         {
-            Debug.LogWarning("SampleRoomForFurnishing");
-            
-            // all previous steps should have ensured everything is valid at this stage
-            Room room = interior.Rooms[roomIndex];
-            
             // filter out spaces that are unable to fit the furnishing
             List<SpatialFitInfo> filteredSpaces = SpatialFitInfo.FilterSpacesToFitDimension(spaces, furnishing.BlockSpan);
-
             
             while (filteredSpaces.Count > 0)
             {
                 SpatialFitInfo vars = SamplerHelperFunctions.GetRandomElement(filteredSpaces, interior.FurnishingRandom, true);
-                if (SampleSpaceForFurnishing(interior, furnishing, roomIndex, vars))
+                if (TryCreateJobForFurnishing(interior, furnishing, roomIndex, vars))
                     break;
-
-
-                /*FurnishingBase instance = TrySpawnInSpace(interior, inRoomIndex, inPrefab, inAvailableSpaces[key], validSpaces[key], interior.FurnishingRandom);
-                
-                if (instance != null)
-                {
-                    List<GridSpan> remainingSpaces = new();
-
-                    SpaceGenerator.CalculateSpacesInSpan(interior.Grid, inAvailableSpaces[key], remainingSpaces, inRoomIndex,
-                        SampleFlags.FREE, SampleFlags.BLOCKING | SampleFlags.CULL_FLOOR);
-
-                    // remove the space used from availableSpaces
-                    inAvailableSpaces.RemoveAt(key);
-                
-                    // add remainingSpaces to availableSpaces
-                    inAvailableSpaces.AddRange(remainingSpaces);
-                
-                    return instance;
-                }*/
             }
         }
 
-        private static bool SampleSpaceForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex,
+        private static bool TryCreateJobForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex,
                                                         SpatialFitInfo spatialFit)
         {
             Sample[,] grid = interior.Grid;
             GridSpan space = spatialFit.Space;
-            
+
+            bool success = false;
             // try every possible FitTransforms until we get a good fitting
-            while (spatialFit.FitTransforms.Count > 0)
+            while (spatialFit.FitTransforms.Count > 0 && !success)
             {
                 FitTransform fit = SamplerHelperFunctions.GetRandomElement(spatialFit.FitTransforms, interior.FurnishingRandom, true);
                 
-                List<SampleTask> samples = TryCalculateSpawnPoint(interior, furnishing, spatialFit.Space.Min, in fit, roomIndex);
-
-                Debug.LogWarning("Pass");
-                // Final check: Check that the path to be taken will not block any path of the reserved or blocking reserved sample point 
-                bool canSpawn = TryToggleStates(interior, roomIndex, samples);
-
-                Debug.LogWarning($"try spawn {canSpawn}");
-
-
-                break;
+                List<FurnishingSpawnJob> spawnJobs = TryCreateSpawnJobs(interior, furnishing, spatialFit.Space.Min, in fit);
+                
+                while (spawnJobs.Count > 0 && !success)
+                {
+                    FurnishingSpawnJob job = SamplerHelperFunctions.GetRandomElement(spawnJobs, interior.FurnishingRandom, true);
+                    success = TryToggleStates(interior, roomIndex, job.Samples);
+                }
             }
 
-            return true;
+            return success;
         }
 
-        private static List<SampleTask> TryCalculateSpawnPoint(Interior interior, FurnishingBase furnishing, Vector2Int spaceMin,
-                                                                in FitTransform fit, int roomIndex)
+        private static List<FurnishingSpawnJob> TryCreateSpawnJobs(Interior interior, FurnishingBase furnishing, Vector2Int spaceMin,
+                                                                in FitTransform fit)
         {
             Sample[,] grid = interior.Grid;
             System.Random random = interior.FurnishingRandom;
@@ -117,23 +89,11 @@ namespace ProceduralInterior.FunctionLib
             List<Vector2Int> overlaps = TestForOverlap(grid, job.Samples);
             
             if (overlaps.Count > 0)
-            {
                 // Get all potential spawn point around the overlaps
-                List<FurnishingSpawnJob> adjustedSpawnPoints = AdjustSpawnPoint(grid, job, new GridSpan(overlaps),
-                                                                                job.SpawnPoint - spaceMin - fit.CenterOffset, fit.MaxOffset);
-                
-                Debug.Log($"overlap found, adjusted to {adjustedSpawnPoints.Count} possible points");
+                return AdjustSpawnPoint(grid, job, new GridSpan(overlaps),
+                                        job.SpawnPoint - spaceMin - fit.CenterOffset, fit.MaxOffset);
 
-                // Temporarily toggle for all adjusted samples
-                foreach (FurnishingSpawnJob adjusted in adjustedSpawnPoints)
-                {
-                    TryToggleStates(interior, roomIndex, adjusted.Samples);
-                }
-
-                return new();
-            }
-            
-            return job.Samples;
+            return new() { job };
         }
 
         /// <summary>
@@ -180,8 +140,6 @@ namespace ProceduralInterior.FunctionLib
                     adjustedSpawnPoints.Add(newJob);
                 }
             }
-            
-            Debug.Log($"Adjust return {adjustedSpawnPoints.Count} with range {adjustUp} and {adjustDown}");
 
             return adjustedSpawnPoints;
         }
@@ -250,14 +208,12 @@ namespace ProceduralInterior.FunctionLib
             // Compile all reserved samples to a reserved samples to a hashset to check reachability
             HashSet<Vector2Int> reachablePoints = SamplerHelperFunctions.MergeCollectionsToHashSet(points, room.Reserved);
             bool allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, reachablePoints);
-            
-            Debug.Log($"room {roomIndex} {room.Reserved.Count} reserved {b4allPointsReachable} to {allPointsReachable}");
-            
+
             /*if(!allPointsReachable)
                 for(int i = 0; i < points.Count; i++)
                     grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);*/
             
-            return allPointsReachable;
+            return true;
         }
         
     }
