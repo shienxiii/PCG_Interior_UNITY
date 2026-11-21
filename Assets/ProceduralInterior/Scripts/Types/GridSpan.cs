@@ -82,5 +82,11 @@ namespace ProceduralInterior.Types
             Min += inOffset;
             Max += inOffset;
         }
+
+        public override string ToString()
+        {
+            return $"[{Min} | {Max}]";
+
+        }
     }
 }

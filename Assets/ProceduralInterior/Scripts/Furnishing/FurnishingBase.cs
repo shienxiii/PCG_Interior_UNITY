@@ -11,10 +11,10 @@ public class FurnishingBase : MonoBehaviour
     private GridSpan _blockSpan;
 
     [SerializeField]
-    private List<FurnishingSample> _samples;
+    private List<SampleTask> _samples;
 
     public GridSpan BlockSpan                => _blockSpan;
-    public List<FurnishingSample> Samples    => _samples;
+    public List<SampleTask> Samples    => _samples;
 
 #if UNITY_EDITOR
     [SerializeField] private bool _drawDebug = false;
@@ -30,15 +30,15 @@ public class FurnishingBase : MonoBehaviour
     /// <param name="rotation">rotation to apply</param>
     /// <param name="offset">offset to apply post rotation</param>
     /// <param name="outSamples">list to fill with the applied sample</param>
-    public List<FurnishingSample> GetSamplesRotateAndOffset(int rotation, Vector2Int offset)
+    public List<SampleTask> GetSamplesRotateAndOffset(int rotation, Vector2Int offset)
     {
-        List<FurnishingSample> outSamples = new();
-        foreach (FurnishingSample sample in _samples)
+        List<SampleTask> outSamples = new();
+        foreach (SampleTask sample in _samples)
         {
             Vector2Int point = GridMathLibrary.RotatePoint(rotation, sample.Point);
             point += offset;
             
-            outSamples.Add(new FurnishingSample(point, sample.Flags));
+            outSamples.Add(new SampleTask(point, sample.Flags));
         }
 
         return outSamples;
@@ -56,7 +56,7 @@ public class FurnishingBase : MonoBehaviour
         bool initialized = false;
         Vector2Int min = Vector2Int.zero, max = Vector2Int.zero;
         
-        foreach (FurnishingSample sample in _samples)
+        foreach (SampleTask sample in _samples)
         {
             if ((sample.Flags & blockingFlags) == SampleFlags.FREE)
                 continue;
@@ -95,7 +95,7 @@ public class FurnishingBase : MonoBehaviour
         int rotQuadrant = (int)((transform.rotation.eulerAngles.y + 0.1f) / 90.0f) % 4;
         int yRotationEuler = rotQuadrant * 90;
 
-        foreach (FurnishingSample sample in _samples)
+        foreach (SampleTask sample in _samples)
         {
             Gizmos.color = Sample.GetSampleFlagsColor(sample.Flags);
             Vector2Int offset = GridMathLibrary.RotatePoint(yRotationEuler, sample.Point);

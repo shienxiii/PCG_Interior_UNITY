@@ -52,9 +52,7 @@ namespace ProceduralInterior
             
             [SerializeField] private RoomTheme _debugTheme;
         #endif
-
-        public List<Vector2Int> FurnishPoint = new();
-
+        
         /// <summary>
         /// Initialize the grid based on the created splines in the SplineContainer
         /// </summary>
@@ -228,7 +226,7 @@ namespace ProceduralInterior
                 
                 float furnished = stopwatch.ElapsedMilliseconds;
                 
-                Debug.Log($"Sampling completed in {sampling} ms | Structures spawned in {structure - sampling} ms | Furnished in {furnished - structure}");
+                Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Structures spawned in {structure - sampling} ms | Furnished in {furnished - structure}");
             }
             
             private void OnDrawGizmos()

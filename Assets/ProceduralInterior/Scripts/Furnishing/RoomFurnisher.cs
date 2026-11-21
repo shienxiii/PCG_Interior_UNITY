@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ProceduralInterior.Types;
+using Unity.VisualScripting;
 using UnityEngine;
 
 // Static class used to handle filling the room 
@@ -25,11 +26,10 @@ namespace ProceduralInterior.FunctionLib
                 return;
             
             
-            System.Random random = interior.FurnishingRandom; // The random stream for furnishing
             Room room = interior.Rooms[roomIndex]; // room we're populating
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
             
-            bool reachable = GridParser.ArePointsReachable(interior.Grid, roomIndex, room.Reserved.ToHashSet());
+            bool reachable = GridParser.ArePointsReachable(interior.Grid, roomIndex, Enumerable.ToHashSet(room.Reserved));
             Debug.Log($"Start sampling room {roomIndex} : {room.Reserved.Count} exit(s) reachable={reachable}");
             
             // go through the main furniture to spawn
@@ -46,16 +46,15 @@ namespace ProceduralInterior.FunctionLib
             Debug.LogWarning("SampleRoomForFurnishing");
             
             // all previous steps should have ensured everything is valid at this stage
-            Sample[,] grid = interior.Grid;
             Room room = interior.Rooms[roomIndex];
             
             // filter out spaces that are unable to fit the furnishing
-            List<FitVariables> filteredSpaces = FitVariables.FilterSpacesToFitDimension(spaces, furnishing.BlockSpan);
+            List<SpatialFitInfo> filteredSpaces = SpatialFitInfo.FilterSpacesToFitDimension(spaces, furnishing.BlockSpan);
 
             
             while (filteredSpaces.Count > 0)
             {
-                FitVariables vars = SamplerHelperFunctions.GetRandomElement(filteredSpaces, interior.FurnishingRandom, true);
+                SpatialFitInfo vars = SamplerHelperFunctions.GetRandomElement(filteredSpaces, interior.FurnishingRandom, true);
                 if (SampleSpaceForFurnishing(interior, furnishing, roomIndex, vars))
                     break;
 
@@ -81,17 +80,17 @@ namespace ProceduralInterior.FunctionLib
         }
 
         private static bool SampleSpaceForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex,
-                                                        FitVariables fitVars)
+                                                        SpatialFitInfo spatialFit)
         {
             Sample[,] grid = interior.Grid;
-            GridSpan space = fitVars.Space;
+            GridSpan space = spatialFit.Space;
             
             // try every possible FitTransforms until we get a good fitting
-            while (fitVars.FitTransforms.Count > 0)
+            while (spatialFit.FitTransforms.Count > 0)
             {
-                FitTransform fit = SamplerHelperFunctions.GetRandomElement(fitVars.FitTransforms, interior.FurnishingRandom, true);
+                FitTransform fit = SamplerHelperFunctions.GetRandomElement(spatialFit.FitTransforms, interior.FurnishingRandom, true);
                 
-                List<FurnishingSample> samples = TryCalculateSpawnPoint(grid, furnishing, fitVars.Space.Min, in fit, interior.FurnishingRandom, interior, roomIndex);
+                List<SampleTask> samples = TryCalculateSpawnPoint(interior, furnishing, spatialFit.Space.Min, in fit, roomIndex);
 
                 Debug.LogWarning("Pass");
                 // Final check: Check that the path to be taken will not block any path of the reserved or blocking reserved sample point 
@@ -106,92 +105,83 @@ namespace ProceduralInterior.FunctionLib
             return true;
         }
 
-        private static List<FurnishingSample> TryCalculateSpawnPoint(Sample[,] grid, FurnishingBase furnishing, Vector2Int spaceMin,
-                                                    in FitTransform fit, System.Random random, Interior interior, int roomIndex)
+        private static List<SampleTask> TryCalculateSpawnPoint(Interior interior, FurnishingBase furnishing, Vector2Int spaceMin,
+                                                                in FitTransform fit, int roomIndex)
         {
-            GridSpan rotatedSpan = GridMathLibrary.RotateSpan(fit.YRotation, furnishing.BlockSpan);
-            
-            // calculate the offset to spawn relative to the space
-            Vector2Int maxOffset = fit.MaxOffset;
-            Vector2Int baseOffset = new Vector2Int(random.Next(maxOffset.x + 1), random.Next(maxOffset.y + 1));
-            
-            // calculate the offset to spawn relative to the grid
-            Vector2Int gridOffset = spaceMin + baseOffset;
-            
-            // calculate where the (0,0) of the furniture will be located
-            Vector2Int spawnPoint = gridOffset + (rotatedSpan.Min * -1);
-            
-            List<FurnishingSample> samples = furnishing.GetSamplesRotateAndOffset(fit.YRotation, spawnPoint);
+            Sample[,] grid = interior.Grid;
+            System.Random random = interior.FurnishingRandom;
+
+            FurnishingSpawnJob job = FurnishingSpawnJob.CreateNewJob(furnishing, spaceMin, fit, random);
 
             // Test for potential overlaps and adjust if overlaps detected
-            List<Vector2Int> overlaps = TestForOverlap(grid, samples);
+            List<Vector2Int> overlaps = TestForOverlap(grid, job.Samples);
+            
             if (overlaps.Count > 0)
             {
-                // offset rotatedSpan to spawnPoint
-                rotatedSpan.ApplyOffset(spawnPoint);
-                // get the span of the overlap
-                GridSpan overlapSpan = new GridSpan(overlaps);
-
                 // Get all potential spawn point around the overlaps
-                List<KeyValuePair<Vector2Int, List<FurnishingSample>>> adjustedSpawnPoints =
-                    AdjustFurnishingAroundOverlap(grid, spawnPoint, spaceMin,
-                                                    furnishing, fit.YRotation,
-                                                    rotatedSpan, overlapSpan,
-                                                    baseOffset, maxOffset);
+                List<FurnishingSpawnJob> adjustedSpawnPoints = AdjustSpawnPoint(grid, job, new GridSpan(overlaps),
+                                                                                job.SpawnPoint - spaceMin - fit.CenterOffset, fit.MaxOffset);
                 
                 Debug.Log($"overlap found, adjusted to {adjustedSpawnPoints.Count} possible points");
 
-                // Temporary
-                foreach (var adjusted in adjustedSpawnPoints)
-                    TryToggleStates(interior, roomIndex, adjusted.Value);
-            }
+                // Temporarily toggle for all adjusted samples
+                foreach (FurnishingSpawnJob adjusted in adjustedSpawnPoints)
+                {
+                    TryToggleStates(interior, roomIndex, adjusted.Samples);
+                }
 
-            return samples;
+                return new();
+            }
+            
+            return job.Samples;
         }
 
-        private static List< KeyValuePair<Vector2Int, List <FurnishingSample>> > AdjustFurnishingAroundOverlap(Sample[,] grid, Vector2Int spawnPoint, Vector2Int spaceMin,
-                                                            FurnishingBase furnishing, int yRotation,
-                                                            GridSpan rotatedFurnishingSpan, GridSpan overlapSpan, 
-                                                            Vector2Int baseOffset, Vector2Int maxOffset)
+        /// <summary>
+        /// Calculated possible points to adjust towards 
+        /// </summary>
+        /// <param name="grid"></param>
+        /// <param name="job"></param>
+        /// <param name="overlapSpan"></param>
+        /// <param name="inBaseOffset"></param>
+        /// <param name="maxOffset"></param>
+        /// <returns></returns>
+        private static List<FurnishingSpawnJob> AdjustSpawnPoint(Sample[,] grid, FurnishingSpawnJob job, GridSpan overlapSpan,
+                                                                    Vector2Int inBaseOffset, Vector2Int maxOffset)
         {
-            List< KeyValuePair<Vector2Int, List <FurnishingSample>> > adjustedSpawnPoints = new();
-                
-            // adjust min and max for rotated span to be compared to overlapSpan
-            rotatedFurnishingSpan.ApplyOffset(spawnPoint);
+            List<FurnishingSpawnJob> adjustedSpawnPoints = new();
 
             // compare rotatedSpan with overlapSpan and determine adjustments
             // calculate adjustment required from rotatedSpan to clear overlapSpan
-            Vector2Int adjustA = overlapSpan.Min - rotatedFurnishingSpan.Max - Vector2Int.one;
-            Vector2Int adjustB = overlapSpan.Max - rotatedFurnishingSpan.Min + Vector2Int.one;
+            Vector2Int adjustUp = overlapSpan.Max - job.Span.Min + Vector2Int.one;
+            Vector2Int adjustDown = overlapSpan.Min - job.Span.Max - Vector2Int.one;
 
-            int[] xAdjust = { baseOffset.x, baseOffset.x + adjustA.x, baseOffset.x + adjustB.x };
-            int[] yAdjust = { baseOffset.y, baseOffset.y + adjustA.y, baseOffset.y + adjustB.y };
+            int[] xAdjust = { 0, adjustDown.x, adjustUp.x };
+            int[] yAdjust = { 0, adjustDown.y, adjustUp.y };
 
             foreach (int x in xAdjust)
             {
-                // make sure adjusted x is still within maxOffset
-                if (x < 0 || x > maxOffset.x) continue;
                 foreach (int y in yAdjust)
                 {
-                    // make sure adjusted y is still within max offset
-                    if (y < 0 || y > maxOffset.y) continue;
-
-                    // no need to check when both are not adjusted 
-                    if (x == baseOffset.x && y == baseOffset.y) continue;
-
-                    // new gridOffset
-                    Vector2Int gridOffset = spaceMin + new Vector2Int(x, y);
-                    // update spawnPoint
-                    spawnPoint = gridOffset + (rotatedFurnishingSpan.Min * -1);
-
-                    List<FurnishingSample> samples = furnishing.GetSamplesRotateAndOffset(yRotation, spawnPoint);
+                    Vector2Int adjustMove = new Vector2Int(x, y);
                     
-                    // TODO: Check samples are all within grid
+                    //calculate new base offset
+                    Vector2Int adjustedOffset = inBaseOffset + adjustMove;
+                    
+                    // ensure adjusted offset does not go over the maxOffset
+                    if(adjustedOffset.x < 0 || adjustedOffset.x > maxOffset.x ||
+                       adjustedOffset.y < 0 || adjustedOffset.y > maxOffset.y ||
+                       (x == 0 && y == 0))
+                        continue;
 
-                    if (TestForOverlap(grid, samples).Count > 0)
-                        adjustedSpawnPoints.Add(new(spawnPoint, samples.ToList()));
+                    FurnishingSpawnJob newJob = FurnishingSpawnJob.CreateNewJob(job, adjustMove);
+                    
+                    if(TestForOverlap(grid, newJob.Samples).Count > 0) continue;
+
+                    adjustedSpawnPoints.Add(newJob);
                 }
             }
+            
+            Debug.Log($"Adjust return {adjustedSpawnPoints.Count} with range {adjustUp} and {adjustDown}");
 
             return adjustedSpawnPoints;
         }
@@ -203,13 +193,18 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="grid">grid to test against</param>
         /// <param name="samples">samples to test</param>
         /// <returns>list of overlapping points</returns>
-        private static List<Vector2Int> TestForOverlap(Sample[,] grid, List<FurnishingSample> samples)
+        private static List<Vector2Int> TestForOverlap(Sample[,] grid, List<SampleTask> samples)
         {
             List<Vector2Int> outOverlaps = new();
-            foreach (FurnishingSample sample in samples)
+            foreach (SampleTask sample in samples)
                 if (sample.Flags.IsFlagSet(SampleFlags.BLOCKING))
                 {
-                    if (!GridParser.IsValidPoint(grid, sample.Point)) continue;
+                    if (!GridParser.IsValidPoint(grid, sample.Point))
+                    {
+                        outOverlaps.Add(sample.Point);
+                        continue;
+                    }
+                    
                     Sample target = grid[sample.Point.x, sample.Point.y];
 
                     if (target == null || target.IsAnyFlagSet(SampleFlags.BLOCKING | SampleFlags.RESERVED | SampleFlags.CULL_FLOOR))
@@ -227,7 +222,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="roomIndex"></param>
         /// <param name="samples"></param>
         /// <returns></returns>
-        private static bool TryToggleStates(Interior interior, int roomIndex, List<FurnishingSample> samples)
+        private static bool TryToggleStates(Interior interior, int roomIndex, List<SampleTask> samples)
         {
             if (interior == null) return false;
 
@@ -238,10 +233,11 @@ namespace ProceduralInterior.FunctionLib
             List<Vector2Int> points = new(samples.Count);
             List<SampleFlags> prevFlags = new(samples.Count);
             
-            bool b4allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, room.Reserved.ToHashSet());
+            bool b4allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, Enumerable.ToHashSet(room.Reserved));
             
-            foreach (FurnishingSample s in samples)
+            foreach (SampleTask s in samples)
             {
+                if (!GridParser.IsValidPoint(grid, s.Point)) continue;   
                 Sample sample = grid[s.Point.x, s.Point.y];
                 if(sample == null || sample.RoomIndex != roomIndex) continue;
                 
