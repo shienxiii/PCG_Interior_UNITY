@@ -117,8 +117,6 @@ public struct SpatialFitInfo
                 usableSpaces.Add(new SpatialFitInfo(spaces[i], fitTransforms));
         }
 
-        Debug.Log($"Filtering spaces {spaces.Count} to {usableSpaces.Count}");
-            
         return usableSpaces;
     }
     

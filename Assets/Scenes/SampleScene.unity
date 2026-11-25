@@ -992,7 +992,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1199447385
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1227,7 +1227,7 @@ Transform:
   m_GameObject: {fileID: 1199447384}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 50.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1270,8 +1270,8 @@ MonoBehaviour:
   _applySeed: 1
   _debugRoomSeed: 41962715
   _debugFurnishingSeed: 743334371
-  _drawSamples: 0
-  _drawFloor: 1
+  _drawSamples: 1
+  _drawFloor: 0
   _drawWall: 1
   _drawReserved: 1
   _spawnStructures: 0

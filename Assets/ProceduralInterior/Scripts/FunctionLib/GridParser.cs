@@ -34,63 +34,68 @@ namespace ProceduralInterior.FunctionLib
             return true;
         }
 
-        public static bool ArePointsReachable(Sample[,] grid, int inRoomIndex, HashSet<Vector2Int> points)
+        /// <summary>
+        /// Test that all points are reachable from a given point using flood fill
+        /// </summary>
+        /// <param name="grid">the grid to parse</param>
+        /// <param name="inPoints">points to look for</param>
+        /// <param name="start">starting point to to spread our search from</param>
+        /// <returns>whether all point are confirmed to be reachable</returns>
+        public static bool TestPointReachability(Sample[,] grid, ICollection<Vector2Int> inPoints)
         {
             if (grid == null || grid.Length == 0) return false;
+            if (inPoints == null || inPoints.Count == 0) return true; // no points to test, so just return true
 
-            if (points == null || points.Count == 0) return true;
+            HashSet<Vector2Int> remaining = inPoints.ToHashSet();
+            HashSet<Vector2Int> visited   = new();
+            Queue<Vector2Int> queue       = new();
 
-            Vector2Int start = points.First();
-
-            if (!IsValidPoint(grid, start)) return false;
-
-            HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
-            Queue<Vector2Int> queue = new Queue<Vector2Int>();
-
-            queue.Enqueue(start);
+            Vector2Int start = remaining.First();
+                
+            remaining.Remove(start);
             visited.Add(start);
-            points.Remove(start);
+            queue.Enqueue(start);
 
             Vector2Int[] directions =
             {
-                Vector2Int.up,
-                Vector2Int.down,
-                Vector2Int.left,
-                Vector2Int.right
+                Vector2Int.up, Vector2Int.down,
+                Vector2Int.left, Vector2Int.right
             };
 
-            while (queue.Count > 0 && points.Count > 0)
+            while (queue.Count > 0 && remaining.Count > 0)
             {
-                Vector2Int current = queue.Dequeue();
+                Vector2Int from = queue.Dequeue();
 
                 foreach (Vector2Int direction in directions)
                 {
-                    Vector2Int next = current + direction;
-
-                    if (!IsValidPoint(grid, next) || visited.Contains(next))
+                    Vector2Int to = from + direction;
+                    
+                    // if not a valid point or failed to add to visited
+                    if (!IsValidPoint(grid, to) || visited.Contains(to))
                         continue;
                     
-                    visited.Add(next);
+                    Sample prev = grid[from.x, from.y];
+                    Sample next = grid[to.x, to.y];
                     
-                    Sample sample = grid[next.x, next.y];
+                    // if both samples are from different room,
+                    // only go to next step if both are marked door
+                    if(prev.RoomIndex != next.RoomIndex)
+                        if(!prev.IsFlagSet(SampleFlags.DOOR) || !next.IsFlagSet(SampleFlags.DOOR))
+                            continue;
                     
-                    // should only proceed to next steps if room index match
-                    if (sample.RoomIndex != inRoomIndex)
-                        continue;
-                    
-                    // now we test if we can use it as path
-                    if (sample.IsFlagSet(SampleFlags.BLOCKING))
-                        continue;
+                    // test if sample is marked blocking,
+                    // if yes only go to next step if it's also marked path
+                    if (next.IsFlagSet(SampleFlags.BLOCKING))
+                        if(!next.IsFlagSet(SampleFlags.PATH))
+                            continue;
 
-                    // as long as roomIndex match and is part of the reached points, we'll consider it reachable
-                    if (points.Contains(next))
-                        points.Remove(next);
-
-                    queue.Enqueue(next);
+                    visited.Add(to);
+                    queue.Enqueue(to);
+                    remaining.Remove(to);
                 }
             }
-
-            return points.Count == 0;
+            
+            return remaining.Count == 0;
         }
 
         /// <summary>

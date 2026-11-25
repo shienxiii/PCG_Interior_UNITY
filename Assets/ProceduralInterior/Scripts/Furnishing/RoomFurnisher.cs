@@ -28,8 +28,6 @@ namespace ProceduralInterior.FunctionLib
             
             Room room = interior.Rooms[roomIndex]; // room we're populating
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
-            
-            bool reachable = GridParser.ArePointsReachable(interior.Grid, roomIndex, Enumerable.ToHashSet(room.Reserved));
 
             // go through the main furniture to spawn
             foreach (FurnishingBase prefab in theme.Main)
@@ -190,14 +188,17 @@ namespace ProceduralInterior.FunctionLib
             // cache for points 
             List<Vector2Int> points = new(samples.Count);
             List<SampleFlags> prevFlags = new(samples.Count);
-            
-            bool b4allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, Enumerable.ToHashSet(room.Reserved));
-            
+            List<Vector2Int> reserved = room.Reserved.ToList();
+
             foreach (SampleTask s in samples)
             {
                 if (!GridParser.IsValidPoint(grid, s.Point)) continue;   
+                
                 Sample sample = grid[s.Point.x, s.Point.y];
                 if(sample == null || sample.RoomIndex != roomIndex) continue;
+                
+                if(s.Flags.IsFlagSet(SampleFlags.RESERVED))
+                    reserved.Add(s.Point);
                 
                 points.Add(s.Point);
                 prevFlags.Add(sample.Flags);
@@ -206,12 +207,11 @@ namespace ProceduralInterior.FunctionLib
             }
 
             // Compile all reserved samples to a reserved samples to a hashset to check reachability
-            HashSet<Vector2Int> reachablePoints = SamplerHelperFunctions.MergeCollectionsToHashSet(points, room.Reserved);
-            bool allPointsReachable = GridParser.ArePointsReachable(grid, roomIndex, reachablePoints);
-
-            /*if(!allPointsReachable)
+            bool allPointsReachable = GridParser.TestPointReachability(grid, reserved);
+            
+            if(!allPointsReachable)
                 for(int i = 0; i < points.Count; i++)
-                    grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);*/
+                    grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);
             
             return true;
         }

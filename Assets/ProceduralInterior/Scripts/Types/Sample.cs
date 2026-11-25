@@ -8,7 +8,7 @@ namespace ProceduralInterior.Types
          * 1 reserved
          * 2 path
          * 3 wall
-         * 4 
+         * 4 door
          * 5 
          * 6 cull floor
          * 7 cull ceiling
@@ -21,6 +21,7 @@ namespace ProceduralInterior.Types
         RESERVED     = 1 << 1,
         PATH         = 1 << 2,
         WALL         = 1 << 3,
+        DOOR         = 1 << 4,
         CULL_FLOOR   = 1 << 6,
         CULL_CEILING = 1 << 7
     }
