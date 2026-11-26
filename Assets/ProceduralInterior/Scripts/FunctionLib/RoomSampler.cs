@@ -8,7 +8,7 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class RoomSampler
     {
-        public struct RoomSamplerState
+        public struct RoomSamplerCache
         {
             public List<Vector2Int> RoomSamples; // samples to be cached as a room
             public List<Vector2Int> NextSamples; // samples directly next to the samples in RoomSamples that are currently unassigned
@@ -72,26 +72,25 @@ namespace ProceduralInterior.FunctionLib
                                                 settings.MinSamplesPerRoom,
                                                 validSamples.Count);
                 
-                RoomSamplerState state = new RoomSamplerState();
-                state.Initialize();
-
                 int roomIndex = roomCache.Count;
+                
+                RoomSamplerCache cache = new RoomSamplerCache();
+                cache.Initialize();
 
                 // get a starting point to generate the room and add to the cardinalSamples list
-                state.AddNextSample(SamplerHelperFunctions.GetRandomElement(validSamples, interior.SamplingRandom, false));
+                cache.AddNextSample(SamplerHelperFunctions.GetRandomElement(validSamples, interior.SamplingRandom, false));
 
                 // Generate the room recursively
-                GenerateRoom_Recursive(interior, validSamples, ref state, targetSize, roomIndex);
+                GenerateRoom_Recursive(interior, validSamples, ref cache, targetSize, roomIndex);
 
-                if (remainingRoom <= 0 || state.RoomSamples.Count < settings.MinSamplesPerRoom)
+                if (remainingRoom <= 0 || cache.RoomSamples.Count < settings.MinSamplesPerRoom)
                 {
-                    int result = TryMeldSamplesToExistingRoom(interior, state, roomCache, roomIndex);
+                    int result = TryMeldSamplesToExistingRoom(interior, cache, roomCache, roomIndex);
                     if (result >= 0)
                         continue;
                 }
 
-                roomCache.Add(state.RoomSamples);
-
+                roomCache.Add(cache.RoomSamples);
             }
 
             foreach (var room in roomCache)
@@ -112,30 +111,30 @@ namespace ProceduralInterior.FunctionLib
         /// </summary>
         /// <param name="interior">the interior in which to generate the room for</param>
         /// <param name="validSamples">list of index to samples that are available to be used for room generation</param>
-        /// <param name="inState"></param>
+        /// <param name="inCache"></param>
         /// <param name="targetSize">the minimum number of samples we want in roomSamples</param>
         /// <param name="roomIndex">index of the room currently being generated</param>
-        private static void GenerateRoom_Recursive(Interior interior, List<Vector2Int> validSamples, ref RoomSamplerState inState, int targetSize, int roomIndex)
+        private static void GenerateRoom_Recursive(Interior interior, List<Vector2Int> validSamples, ref RoomSamplerCache inCache, int targetSize, int roomIndex)
         {
             // Get a random sample from cardinalSamples and remove the sample from both roomSamples and cardinalSamples
-            Vector2Int currentSample = SamplerHelperFunctions.GetRandomElement(inState.NextSamples, interior.SamplingRandom, true);
+            Vector2Int currentSample = SamplerHelperFunctions.GetRandomElement(inCache.NextSamples, interior.SamplingRandom, true);
             validSamples.Remove(currentSample);
 
             // Assign roomIndex to the position on interior.Samples and assign currentSample to roomSamples
             interior.Grid[currentSample.x, currentSample.y].RoomIndex = roomIndex;
-            inState.AddRoomSample(currentSample);
+            inCache.AddRoomSample(currentSample);
 
-            ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.right, roomIndex);
-            ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.left, roomIndex);
-            ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.up, roomIndex);
-            ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, Vector2Int.down, roomIndex);
+            ExtendRoomInDirection(interior, validSamples, ref inCache, currentSample, Vector2Int.right, roomIndex);
+            ExtendRoomInDirection(interior, validSamples, ref inCache, currentSample, Vector2Int.left, roomIndex);
+            ExtendRoomInDirection(interior, validSamples, ref inCache, currentSample, Vector2Int.up, roomIndex);
+            ExtendRoomInDirection(interior, validSamples, ref inCache, currentSample, Vector2Int.down, roomIndex);
 
             // collect the cardinal samples for currentSample
-            SamplerHelperFunctions.GetCardinalSample(validSamples, inState.NextSamples, currentSample);
+            SamplerHelperFunctions.GetCardinalSample(validSamples, inCache.NextSamples, currentSample);
 
             // Call this function recursively until roomSamples.Count equal or exceed targetSize or cardinalSamples is empty
-            if (inState.RoomSamples.Count < targetSize && inState.NextSamples.Count > 0)
-                GenerateRoom_Recursive(interior, validSamples, ref inState, targetSize, roomIndex);
+            if (inCache.RoomSamples.Count < targetSize && inCache.NextSamples.Count > 0)
+                GenerateRoom_Recursive(interior, validSamples, ref inCache, targetSize, roomIndex);
 
         }
 
@@ -147,40 +146,40 @@ namespace ProceduralInterior.FunctionLib
         /// </summary>
         /// <param name="interior">the interior in which to generate the room for</param>
         /// <param name="validSamples">list of index to samples that are available to be used for room generation</param>
-        /// <param name="inState">current state of the sampled points</param>
+        /// <param name="inCache">current state of the sampled points</param>
         /// <param name="fromSample">the sample to extend out from</param>
         /// <param name="direction">the direction to extend towards</param>
         /// <param name="roomIndex">index of the room currently being generated</param>
-        private static void ExtendRoomInDirection(Interior interior, List<Vector2Int> validSamples, ref RoomSamplerState inState, Vector2Int fromSample, Vector2Int direction, int roomIndex)
+        private static void ExtendRoomInDirection(Interior interior, List<Vector2Int> validSamples, ref RoomSamplerCache inCache, Vector2Int fromSample, Vector2Int direction, int roomIndex)
         {
             Vector2Int currentSample = fromSample + direction;
 
-            if (!inState.NextSamples.Contains(currentSample)) return;
+            if (!inCache.NextSamples.Contains(currentSample)) return;
 
             // we got a valid sample, include it in the room and remove from AvailableSamples and CardinalSamples
             interior.Grid[currentSample.x, currentSample.y].RoomIndex = roomIndex;
-            inState.AddRoomSample(currentSample);
-            inState.NextSamples.Remove(currentSample);
+            inCache.AddRoomSample(currentSample);
+            inCache.NextSamples.Remove(currentSample);
             validSamples.Remove(currentSample);
 
             // run this function recursively until reaching a sample point that's not in CardinalSamples
-            ExtendRoomInDirection(interior, validSamples, ref inState, currentSample, direction, roomIndex);
+            ExtendRoomInDirection(interior, validSamples, ref inCache, currentSample, direction, roomIndex);
 
             // collect the cardinal samples for currentSample
-            SamplerHelperFunctions.GetCardinalSample(validSamples, inState.NextSamples, currentSample);
+            SamplerHelperFunctions.GetCardinalSample(validSamples, inCache.NextSamples, currentSample);
         }
         
         /// <summary>
         /// 
         /// </summary>
         /// <param name="interior"></param>
-        /// <param name="inState"></param>
+        /// <param name="inCache"></param>
         /// <param name="inRoomCache"></param>
         /// <param name="currentIndex"></param>
         /// <returns></returns>
-        private static int TryMeldSamplesToExistingRoom(Interior interior, in RoomSamplerState inState, List<List<Vector2Int>> inRoomCache, int currentIndex)
+        private static int TryMeldSamplesToExistingRoom(Interior interior, in RoomSamplerCache inCache, List<List<Vector2Int>> inRoomCache, int currentIndex)
         {
-            if (interior == null || interior.Grid == null || inState.RoomSamples == null || inRoomCache == null) return -1;
+            if (interior == null || interior.Grid == null || inCache.RoomSamples == null || inRoomCache == null) return -1;
 
             List<int> roomCandidates = new List<int>();
 
@@ -200,7 +199,7 @@ namespace ProceduralInterior.FunctionLib
             }
             ;
 
-            foreach (Vector2Int sample in inState.RoomSamples)
+            foreach (Vector2Int sample in inCache.RoomSamples)
             {
                 GetCardinalSampleValue(sample + new Vector2Int(1, 0));
                 GetCardinalSampleValue(sample + new Vector2Int(-1, 0));
@@ -212,7 +211,7 @@ namespace ProceduralInterior.FunctionLib
 
             int newIndex = SamplerHelperFunctions.GetRandomElement(roomCandidates, interior.SamplingRandom);
 
-            foreach (Vector2Int sample in inState.RoomSamples)
+            foreach (Vector2Int sample in inCache.RoomSamples)
             {
                 interior.Grid[sample.x, sample.y].RoomIndex = newIndex;
                 inRoomCache[newIndex].Add(sample);
@@ -243,7 +242,7 @@ namespace ProceduralInterior.FunctionLib
                 {
                     int roomA = x > -1 && z > -1 && interior.Grid[x, z] != null ? interior.Grid[x, z].RoomIndex : -1;
 
-                    KeyValuePair<int, Vector2Int> currentSample = new KeyValuePair<int, Vector2Int>(roomA, new Vector2Int(x, z));
+                    Vector2Int currentSample = new Vector2Int(x, z);
                     
                     // ReSharper disable once InvalidXmlDocComment
                     /** Grid Guide
@@ -256,49 +255,51 @@ namespace ProceduralInterior.FunctionLib
                     Vector3 br = interior.GridPointToWorldPoint(x + 1, z, false); // bottom right
                     Vector3 tr = interior.GridPointToWorldPoint(x + 1, z + 1, false); //top right
 
-                    ParseForBorder(interior, new Vector3Range(br, tr), currentSample, new Vector2Int(x + 1, z), borders);
-                    ParseForBorder(interior, new Vector3Range(tl, tr), currentSample, new Vector2Int(x, z + 1), borders);
+                    ParseForBorder(interior, new Vector3Range(br, tr), roomA, currentSample, new Vector2Int(x + 1, z), borders);
+                    ParseForBorder(interior, new Vector3Range(tl, tr), roomA, currentSample, new Vector2Int(x, z + 1), borders);
 
                     if (x == 0 || z == 0)
                     {
                         Vector3 bl = interior.GridPointToWorldPoint(x, z, false);
                         
-                        if (x == 0) ParseForBorder(interior, new Vector3Range(bl, tl), currentSample, new Vector2Int(x - 1, z), borders);
-                        if (z == 0) ParseForBorder(interior, new Vector3Range(bl, br), currentSample, new Vector2Int(x, z - 1), borders);
+                        if (x == 0) ParseForBorder(interior, new Vector3Range(bl, tl), roomA, currentSample, new Vector2Int(x - 1, z), borders);
+                        if (z == 0) ParseForBorder(interior, new Vector3Range(bl, br), roomA, currentSample, new Vector2Int(x, z - 1), borders);
                     }
                 }
             }
         }
         
         // Test if there is a border between 2 sample points and create the border
-        private static void ParseForBorder(Interior interior, in Vector3Range endPoints,
-                                            in KeyValuePair<int, Vector2Int> roomA, in Vector2Int sampleB,
-                                            HashSet<Border> borders)
+        private static void ParseForBorder(Interior interior, in Vector3Range endPoints, in int indexA,
+                                            in Vector2Int sampleA, in Vector2Int sampleB, HashSet<Border> borders)
         {
             // no need to null check here since everything should have been checked by calling function prior
-            
-            Vector2Int gridSize = new Vector2Int(interior.Grid.GetLength(0), interior.Grid.GetLength(1));
-            
-            // test to see if next sample is within spline
-            bool isInside = sampleB.x >= 0 && sampleB.y >= 0 && sampleB.x < gridSize.x && sampleB.y < gridSize.y && interior.Grid[sampleB.x, sampleB.y] != null;
-            int indexB = isInside ? interior.Grid[sampleB.x, sampleB.y].RoomIndex : -1;
+            Sample[,] grid = interior.Grid;
 
-            int indexA = roomA.Key;
+            // test to see if next sample is within grid
+            int indexB = GridParser.IsValidPoint(grid, sampleB) ? grid[sampleB.x, sampleB.y].RoomIndex : -1;
 
             if (indexA == indexB) return;
 
+            KeyValuePair<int, Vector2Int> roomA = new KeyValuePair<int, Vector2Int>(indexA, sampleA);
             KeyValuePair<int, Vector2Int> roomB = new KeyValuePair<int, Vector2Int>(indexB, sampleB);
+            
             Border newBorder = new Border(roomA, roomB, endPoints);
 
             if (!borders.Add(newBorder)) return;
 
+            int borderIndex = interior.Borders.Count;
             interior.Borders.Add(newBorder);
 
-            int borderIndex = interior.Borders.Count - 1;
-
+            void SetBorder(in Vector2Int sample, in int roomIndex)
+            {
+                grid[sample.x, sample.y].AddFlag(SampleFlags.WALL);
+                interior.Rooms[roomIndex].AddBorder(borderIndex);
+            }
+            
             // add reference to the sample in the rooms
-            if (indexA > -1) interior.Rooms[indexA].AddBorder(borderIndex);
-            if (indexB > -1) interior.Rooms[indexB].AddBorder(borderIndex);
+            if (indexA >= 0) SetBorder(sampleA, indexA);
+            if (indexB >= 0) SetBorder(sampleB, indexB);
 
             // if roomA and roomB are index to actual room, add room connection here
             if (indexA > -1 && indexB > -1)

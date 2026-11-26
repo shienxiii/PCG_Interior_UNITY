@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ProceduralInterior.Types
@@ -121,28 +122,27 @@ namespace ProceduralInterior.Types
             return outFlag;
         }
 
+        private static Dictionary<SampleFlags, Color> _sampleColor = new()
+        {
+            [SampleFlags.FREE] = Color.ivory,
+            [SampleFlags.RESERVED] = Color.green,
+            [SampleFlags.BLOCKING] = Color.red,
+            [SampleFlags.BLOCKING | SampleFlags.PATH] = Color.cyan,
+            [SampleFlags.BLOCKING | SampleFlags.RESERVED] = Color.orange,
+            [SampleFlags.BLOCKING | SampleFlags.WALL] = Color.red,
+            [SampleFlags.WALL] = Color.turquoise,
+            [SampleFlags.RESERVED | SampleFlags.WALL] = Color.green
+        };
+        
         public static Color GetSampleFlagsColor(SampleFlags inFlag)
         {
             // remove the flags don't need
-            inFlag &= ~(SampleFlags.WALL | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
+            inFlag &= ~(SampleFlags.DOOR | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
 
-            switch(inFlag)
-            {
-                case SampleFlags.FREE:
-                    return Color.ivory;
-                case SampleFlags.RESERVED:
-                    return Color.green;
-                case SampleFlags.BLOCKING:
-                    return Color.red;
-                case SampleFlags.PATH:
-                    return Color.cyan;
-                case SampleFlags.BLOCKING | SampleFlags.PATH:
-                    return Color.mediumPurple;
-                case (SampleFlags.BLOCKING | SampleFlags.RESERVED):
-                    return Color.orange;
-                default:
-                    return Color.deepPink;
-            }
+            if (_sampleColor.ContainsKey(inFlag))
+                return _sampleColor[inFlag];
+            
+            return Color.hotPink;
         }
     }
 }

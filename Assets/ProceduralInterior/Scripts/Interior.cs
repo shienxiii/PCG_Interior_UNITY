@@ -201,7 +201,7 @@ namespace ProceduralInterior
             _borders.Clear();
         }
         
-        #region editor_code
+        #region editor_only_code
         #if UNITY_EDITOR
             [ContextMenu("Debug Gen")]
             public void DebugGenerate()

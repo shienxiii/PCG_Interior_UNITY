@@ -67,7 +67,7 @@ namespace ProceduralInterior.Types
 
         public override string ToString()
         {
-            return String.Format($"Wall | {RoomA.Key} : {RoomB.Key} | {Start}-{End} | DIR : {Direction}");
+            return String.Format($"Border | {RoomA.Key} : {RoomB.Key} | {Start}-{End} | DIR : {Direction}");
         }
 
         public static bool operator ==(Border wallA, Border wallB)
