@@ -1272,8 +1272,8 @@ MonoBehaviour:
   _debugFurnishingSeed: 743334371
   _drawSamples: 1
   _drawFloor: 0
-  _drawWall: 1
-  _drawReserved: 1
+  _drawWall: 0
+  _drawReserved: 0
   _spawnStructures: 0
   _debugTheme: {fileID: 11400000, guid: 281e0a997b06dfb41b9a7d7d8d9417d0, type: 2}
 --- !u!114 &1248416782

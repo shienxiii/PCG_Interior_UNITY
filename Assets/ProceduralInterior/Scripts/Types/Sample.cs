@@ -131,13 +131,14 @@ namespace ProceduralInterior.Types
             [SampleFlags.BLOCKING | SampleFlags.RESERVED] = Color.orange,
             [SampleFlags.BLOCKING | SampleFlags.WALL] = Color.red,
             [SampleFlags.WALL] = Color.turquoise,
-            [SampleFlags.RESERVED | SampleFlags.WALL] = Color.green
+            [SampleFlags.RESERVED | SampleFlags.WALL] = Color.green,
+            [SampleFlags.RESERVED | SampleFlags.WALL | SampleFlags.DOOR] = Color.blueViolet
         };
         
         public static Color GetSampleFlagsColor(SampleFlags inFlag)
         {
-            // remove the flags don't need
-            inFlag &= ~(SampleFlags.DOOR | SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
+            // remove the flags we don't need
+            inFlag &= ~(SampleFlags.CULL_FLOOR | SampleFlags.CULL_CEILING);
 
             if (_sampleColor.ContainsKey(inFlag))
                 return _sampleColor[inFlag];
