@@ -137,7 +137,11 @@ namespace ProceduralInterior.FunctionLib
                 Wall current = walls[u];
                 Wall next = walls[v];
 
+                // don't offset if facing same direction
                 if(CustomVectorMath.EqualWithTolerance(current.Normal, next.Normal)) continue;
+
+                // only offset convex wall
+                if (Vector3.Cross(current.Normal, next.Normal).y > 0) continue;
                 
                 current.OffsetEnd(next.Normal, settings.OffsetLength);
                 next.OffsetStart(current.Normal, settings.OffsetLength);
