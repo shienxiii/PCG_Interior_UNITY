@@ -83,6 +83,8 @@ namespace ProceduralInterior.FunctionLib
                         if(!prev.IsFlagSet(SampleFlags.DOOR) || !next.IsFlagSet(SampleFlags.DOOR))
                             continue;
                     
+                    remaining.Remove(to);
+                    
                     // test if sample is marked blocking,
                     // if yes only go to next step if it's also marked path
                     if (next.IsFlagSet(SampleFlags.BLOCKING))
@@ -91,7 +93,6 @@ namespace ProceduralInterior.FunctionLib
 
                     visited.Add(to);
                     queue.Enqueue(to);
-                    remaining.Remove(to);
                 }
             }
             

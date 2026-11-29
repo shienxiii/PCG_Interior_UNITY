@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTheme
   _main:
   - {fileID: 3075581854353575703, guid: 5d3c4d4e45e0e9144b71684588b6bda4, type: 3}
+  - {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
+  - {fileID: 6731842767166890642, guid: 17fb9e7574d4a54489a9d29097ae7a69, type: 3}
+  - {fileID: 2327347959304509564, guid: 057be7dd5d37bb74b8f78b5b5e3a4172, type: 3}
   _sub: []
   _roomKitOverride: {fileID: 0}

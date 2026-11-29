@@ -49,6 +49,7 @@ namespace ProceduralInterior
             [SerializeField] private bool _drawWall          = false;
             [SerializeField] private bool _drawReserved      = false;
             [SerializeField] private bool _spawnStructures   = false;
+            [SerializeField] private bool _spawnFurnishing   = false;
             
             [SerializeField] private RoomTheme _debugTheme;
         #endif
@@ -214,19 +215,23 @@ namespace ProceduralInterior
                 InteriorManager.SampleInterior(this);
 
                 float sampling = stopwatch.ElapsedMilliseconds;
-
+                
+                RoomFurnisher.FurnishInterior(this, _debugTheme);
+                float furnished = stopwatch.ElapsedMilliseconds;
+                
                 if(_spawnStructures)
                     InteriorSpawner.SpawnStructures(this);
                 
                 float structure = stopwatch.ElapsedMilliseconds;
+                
+                if(_spawnFurnishing)
+                    InteriorObjectPool.RunSpawnJob();
 
-                RoomFurnisher.FurnishInterior(this, _debugTheme);
-                
+                float deco = stopwatch.ElapsedMilliseconds;
+
                 stopwatch.Stop();
-                
-                float furnished = stopwatch.ElapsedMilliseconds;
-                
-                Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Structures spawned in {structure - sampling} ms | Furnished in {furnished - structure}");
+
+                Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Furnishing sampling completed in {furnished - sampling} | Structures spawned in {structure - furnished} ms | Furnishing spawned in {deco - structure}");
             }
             
             private void OnDrawGizmos()

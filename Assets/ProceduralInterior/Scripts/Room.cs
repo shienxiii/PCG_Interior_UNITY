@@ -87,6 +87,11 @@ namespace ProceduralInterior
             _reserved.Add(inSampleIndex);
         }
 
+        public void AddReservedSamples(ICollection<Vector2Int> inSamples)
+        {
+            _reserved.AddRange(inSamples);
+        }
+
         /// <summary>
         /// Convert a Vector2Int from Room's relative point to the owning Interior's relative point
         /// i.e: (u, v) will be converted to (Start.x + u, Start.Y +v)

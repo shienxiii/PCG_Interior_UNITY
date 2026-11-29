@@ -69,6 +69,9 @@ namespace ProceduralInterior.FunctionLib
                 {
                     FurnishingSpawnJob job = SamplerHelperFunctions.GetRandomElement(spawnJobs, interior.FurnishingRandom, true);
                     success = TryToggleStates(interior, roomIndex, job.Samples);
+                    
+                    if(success)
+                        InteriorObjectPool.AddSpawnJob(interior, in job);
                 }
             }
 
@@ -131,7 +134,7 @@ namespace ProceduralInterior.FunctionLib
                        (x == 0 && y == 0))
                         continue;
 
-                    FurnishingSpawnJob newJob = FurnishingSpawnJob.CreateNewJob(job, adjustMove);
+                    FurnishingSpawnJob newJob = FurnishingSpawnJob.CreateNewJob(in job, adjustMove);
                     
                     if(TestForOverlap(grid, newJob.Samples).Count > 0) continue;
 
@@ -213,7 +216,10 @@ namespace ProceduralInterior.FunctionLib
                 for(int i = 0; i < points.Count; i++)
                     grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);
             
-            return true;
+            if(allPointsReachable)
+                room.AddReservedSamples(reserved);
+            
+            return allPointsReachable;
         }
         
     }
