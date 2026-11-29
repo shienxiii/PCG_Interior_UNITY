@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
+using ProceduralInterior.Structures;
 using UnityEngine;
 
 namespace ProceduralInterior

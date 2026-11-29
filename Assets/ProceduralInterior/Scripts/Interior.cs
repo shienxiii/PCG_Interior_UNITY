@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using ProceduralInterior.Types;
+using ProceduralInterior.Structures;
 using ProceduralInterior.FunctionLib;
 using UnityEngine.Splines;
 using Debug = UnityEngine.Debug;

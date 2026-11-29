@@ -29,6 +29,11 @@ public class InteriorObjectPool : MonoBehaviour
         Initialize();
     }
 
+    private void OnValidate()
+    {
+        Initialize();
+    }
+
     [ContextMenu("Initialize")]
     private void Initialize()
     {

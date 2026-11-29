@@ -54,22 +54,6 @@ public struct FurnishingSpawnJob
 }
 
 /// <summary>
-/// Used to cache SampleFlags mutation to apply to a sample point.
-/// </summary>
-[System.Serializable]
-public struct SampleTask
-{
-    public Vector2Int Point;
-    public SampleFlags Flags;
-
-    public SampleTask(Vector2Int inPoint, SampleFlags inFlag)
-    {
-        Point = inPoint;
-        Flags = inFlag;
-    }
-}
-
-/// <summary>
 /// Used to hold information required when deciding a furnishing's fit in the interior.
 /// Holds information on evaluated y rotation, offset from the furnishing's 0,0 point after rotation
 /// and available offset for the furnishing to stay within the evaluated space after the rotation 

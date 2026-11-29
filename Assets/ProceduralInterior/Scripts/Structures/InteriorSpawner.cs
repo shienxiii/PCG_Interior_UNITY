@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using ProceduralInterior.Types;
 using UnityEngine;
 
-namespace ProceduralInterior.FunctionLib
+namespace ProceduralInterior.Structures
 {
     /// <summary>
     /// This class is used to handle instantiation of an Interior GameObject

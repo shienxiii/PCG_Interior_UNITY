@@ -3,17 +3,6 @@ using UnityEngine;
 
 namespace ProceduralInterior.Types
 {
-    /**
-         * bit flags
-         * 0 blocking
-         * 1 reserved
-         * 2 path
-         * 3 wall
-         * 4 door
-         * 5 
-         * 6 cull floor
-         * 7 cull ceiling
-         */
     [System.Flags]
     public enum SampleFlags : byte
     {
@@ -26,10 +15,25 @@ namespace ProceduralInterior.Types
         CULL_FLOOR   = 1 << 6,
         CULL_CEILING = 1 << 7
     }
+    
+    /// <summary>
+    /// Used to cache SampleFlags mutation to apply to a sample point.
+    /// </summary>
+    [System.Serializable]
+    public struct SampleTask
+    {
+        public Vector2Int Point;
+        public SampleFlags Flags;
+
+        public SampleTask(Vector2Int inPoint, SampleFlags inFlag)
+        {
+            Point = inPoint;
+            Flags = inFlag;
+        }
+    }
 
     public static class SampleFlagsOperations
     {
-
         /// <summary>
         /// Returns true if AT LEAST ONE of the given flags is set.
         /// </summary>
@@ -104,22 +108,6 @@ namespace ProceduralInterior.Types
         public bool IsFlagSet(SampleFlags inFlag)
         {
             return _flags.IsFlagSet(inFlag);
-        }
-
-        public static SampleFlags CreateFlag(SampleFlags flag1, SampleFlags flag2)
-            => flag1 | flag2;
-        
-        public static SampleFlags CreateFlag(SampleFlags flag1, SampleFlags flag2, SampleFlags flag3)
-            => flag1 | flag2 | flag3;
-        
-        public static SampleFlags CreateFlag(params SampleFlags[] inFlags)
-        {
-            SampleFlags outFlag = SampleFlags.FREE;
-
-            foreach (var flag in inFlags)
-                outFlag |= flag;
-
-            return outFlag;
         }
 
         private static Dictionary<SampleFlags, Color> _sampleColor = new()
