@@ -3,6 +3,12 @@ using System.Linq;
 using ProceduralInterior;
 using UnityEngine;
 
+public class ObjectPool
+{
+    public Queue<GameObject> Active = new();
+    public Queue<GameObject> Inactive = new();
+}
+
 /// <summary>
 /// Centralized point to manage all objects spawned by
 /// the ProceduralInterior system including:
@@ -16,7 +22,7 @@ public class InteriorObjectPool : MonoBehaviour
 
     private static Dictionary<Interior, Queue<FurnishingSpawnJob>> _spawnJobs = new();
 
-    private static List<FurnishingBase> _furnishingInstance = new();
+    private static Dictionary<FurnishingBase, ObjectPool> _furnishingPool = new();
 
     private void Awake()
     {
@@ -59,32 +65,46 @@ public class InteriorObjectPool : MonoBehaviour
         Queue<FurnishingSpawnJob> queue = inJobs.Value;
 
         while (queue.Count > 0)
+            SpawnFurnishing(interior, queue.Dequeue());
+    }
+
+    private static void SpawnFurnishing(Interior interior, FurnishingSpawnJob job)
+    {
+        if (!job.Prefab) return;
+
+        FurnishingBase prefab = job.Prefab;
+        Vector3 pos = interior.GridPointToWorldPoint(job.SpawnPoint);
+        Quaternion rot = Quaternion.Euler(0, job.Rotation, 0);
+
+        if(!_furnishingPool.ContainsKey(prefab))
+            _furnishingPool.Add(prefab, new ObjectPool());
+        
+        if (_furnishingPool[prefab].Inactive.Count > 0)
         {
-            FurnishingSpawnJob job = queue.Dequeue();
-
-            Vector3 pos = interior.GridPointToWorldPoint(job.SpawnPoint);
-            Quaternion rot = Quaternion.Euler(0, job.Rotation, 0);
-
-            FurnishingBase instance = Object.Instantiate(job.Prefab, pos, rot, _instance.gameObject.transform);
-
-            _furnishingInstance.Add(instance);
-                
+            GameObject instance = _furnishingPool[prefab].Inactive.Dequeue();
+            instance.transform.position = pos;
+            instance.transform.rotation = rot;
+            instance.SetActive(true);
+            _furnishingPool[prefab].Active.Enqueue(instance);
         }
+        else
+        {
+            FurnishingBase instance = Object.Instantiate(job.Prefab, pos, rot, _instance.gameObject.transform);
+            _furnishingPool[prefab].Active.Enqueue(instance.gameObject);
+        }
+
     }
 
     private static void Clear()
     {
-        foreach (FurnishingBase instance in _furnishingInstance)
+        foreach (ObjectPool pair in _furnishingPool.Values)
         {
-            if(instance == null) continue;
-            
-        #if UNITY_EDITOR
-                GameObject.DestroyImmediate(instance.gameObject);
-        #else
-                GameObject.Destroy(instance.gameObject);
-        #endif
+            while (pair.Active.Count > 0)
+            {
+                GameObject instance = pair.Active.Dequeue();
+                instance.SetActive(false);
+                pair.Inactive.Enqueue(instance);
+            }
         }
-
-        _furnishingInstance.Clear();
     }
 }
