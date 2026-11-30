@@ -21,6 +21,8 @@
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Structures/InteriorSpawner.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Structures/Structure.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Structures/StructureTypes.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Walls/BorderSampler.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Walls/WallTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.splines@e6e1d5900acc/Runtime/SplineContainer.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="MarkdownSettingsMigration">
@@ -103,7 +105,7 @@
       <workItem from="1795609638606" duration="9845000" />
       <workItem from="1795688055209" duration="11517000" />
       <workItem from="1795786908167" duration="3908000" />
-      <workItem from="1795923364031" duration="14935000" />
+      <workItem from="1795923364031" duration="29960000" />
     </task>
     <servers />
   </component>

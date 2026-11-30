@@ -8,7 +8,7 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class RoomSampler
     {
-        public struct RoomSamplerCache
+        private struct RoomSamplerCache
         {
             public List<Vector2Int> RoomSamples; // samples to be cached as a room
             public List<Vector2Int> NextSamples; // samples directly next to the samples in RoomSamples that are currently unassigned
@@ -227,9 +227,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="interior">the Interior to sample</param>
         public static void SampleBorder(Interior interior)
         {
-            ProceduralInteriorSettings settings = InteriorManager.Settings;
-
-            if (!interior || interior.Grid == null || !settings)
+            if (!interior || interior.Grid == null)
                 return;
 
             Vector2Int gridSize = new Vector2Int(interior.Grid.GetLength(0), interior.Grid.GetLength(1));

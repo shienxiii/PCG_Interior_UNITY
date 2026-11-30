@@ -88,7 +88,7 @@ namespace ProceduralInterior
             
             // With the grid sampled, now we want to sample for rooms
             RoomSampler.GenerateRooms(interior, validSamples);
-            RoomSampler.SampleBorder(interior);
+            RoomSampler.SampleBorder(interior); // TODO: replace with BorderSampler.SampleBorders
             RoomSampler.SampleDoor(interior);
 
             for (int i = 0; i < interior.Rooms.Count; i++)

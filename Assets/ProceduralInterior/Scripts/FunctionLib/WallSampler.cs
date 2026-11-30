@@ -6,6 +6,13 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class WallSampler
     {
+        public static void GenerateWallForInterior(Interior interior)
+        {
+            if (!interior || interior.Grid == null ||
+                interior.Rooms == null || interior.Rooms.Count == 0) return;
+        }
+
+
         /// <summary>
         /// Generate a list of Wall for a room based on the WallSample stored in the owning Interior
         /// </summary>
@@ -43,7 +50,7 @@ namespace ProceduralInterior.FunctionLib
             {
                 Border sample = inSamples[wallIndex];
 
-                // if the WallSample is for a door, add to outDooe and move to next
+                // if the WallSample is for a door, add to outDoor and move to next
                 if (sample.IsDoor)
                 {
                     outDoors.Add(new Wall(sample, sample.GetWallNormal(inRoomIndex)));
@@ -170,64 +177,6 @@ namespace ProceduralInterior.FunctionLib
             }
 
             return -1;
-        }
-
-        /// <summary>
-        ///  Used to store a group of wall samples with matching direction, normal and linearity
-        ///  in the context of the stored room index
-        /// </summary>
-        private class WallGroup
-        {
-            // Need to store the room index to query the wall sample when checking wall's normal
-            private int _roomIndex;
-            private List<Vector3Range> _walls;
-            private Vector3 _direction;
-            private Vector3 _normal;
-            private float _linearity;
-
-            public List<Vector3Range> Walls => _walls;
-            public Vector3 Direction => _direction;
-            public Vector3 Normal => _normal;
-
-            public WallGroup(Border inBorder, int inRoomIndex)
-            {
-                _roomIndex = inRoomIndex;
-                _normal = inBorder.GetWallNormal(_roomIndex);
-                _direction = inBorder.Direction;
-
-                Vector3Range firstWall = inBorder.GetAsVectorRange(); ;
-
-                _walls = new() { firstWall };
-
-                _linearity = _direction == Vector3.right
-                    ? firstWall.A.z
-                    : firstWall.A.x;
-            }
-
-            private bool CanContain(Border sample)
-            {
-                if (sample.Direction != _direction)
-                    return false;
-
-                Vector3 normal = sample.GetWallNormal(_roomIndex);
-
-                if (Vector3.Dot(normal, _normal) < 0.9999f) return false;
-
-                float linearity = _direction == Vector3.right
-                    ? sample.Start.z
-                    : sample.Start.x;
-
-                return Mathf.Approximately(_linearity, linearity);
-            }
-
-            public bool TryAdd(Border sample)
-            {
-                if (!CanContain(sample)) return false;
-
-                _walls.Add(sample.GetAsVectorRange());
-
-                return true;
-            }
         }
     }
 
