@@ -23,10 +23,13 @@ public class RoomBorders
         
         if (connectingRoom < 0) return;
         
-        if(Neighbours.ContainsKey(connectingRoom))
-            Neighbours.Add(connectingRoom, new List<int> { borderIndex });
-        else
-            Neighbours[connectingRoom].Add(borderIndex);
+        if (!Neighbours.TryGetValue(connectingRoom, out List<int> neighbourBorders))
+        {
+            neighbourBorders = new List<int>();
+            Neighbours.Add(connectingRoom, neighbourBorders);
+        }
+        
+        neighbourBorders.Add(borderIndex);
     }
 }
 

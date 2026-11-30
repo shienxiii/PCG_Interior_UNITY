@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ProceduralInterior;
 using ProceduralInterior.FunctionLib;
@@ -12,13 +13,15 @@ public static class BorderSampler
         
         if (!interior || interior.Grid == null || interior.Rooms == null || interior.Rooms.Count == 0)
         {
-            rooms = new RoomBorders[0];
+            rooms = Array.Empty<RoomBorders>();
             return;
         }
         
         rooms = new RoomBorders[interior.Rooms.Count];
-        
-        
+        for (int i = 0; i < rooms.Length; i++)
+            rooms[i] = new();
+
+
         Sample[,] grid = interior.Grid;
         // Checks not needed as calling function should have done all the required checks
         int maxX = grid.GetLength(0);
@@ -27,11 +30,11 @@ public static class BorderSampler
         /// The checks done here will ensure no duplicate border
         for (int x = 0; x < maxX; x++)
         {
-            for (int y = 0; y < maxY; y++)
+            for (int z = 0; z < maxY; z++)
             {
-                Vector2Int posA = new Vector2Int(x, y);
-                int indexA = GridParser.IsValidPoint(grid, posA) ? grid[x, y].RoomIndex : -1;
-                KeyValuePair<int, Vector2Int> roomA = new KeyValuePair<int, Vector2Int>(indexA, posA);
+                Vector2Int posA = new Vector2Int(x, z);
+                int indexA = GridParser.IsValidPoint(grid, posA) ? grid[x, z].RoomIndex : -1;
+                KeyValuePair<int, Vector2Int> roomA = new(indexA, posA);
                 
                 // ReSharper disable once InvalidXmlDocComment
                 /** Grid Guide
@@ -40,21 +43,19 @@ public static class BorderSampler
                  *  bl---br
                  */
                     
-                Vector3 tl = interior.GridPointToWorldPoint(x, y + 1, false); // top left
-                Vector3 br = interior.GridPointToWorldPoint(x + 1, y, false); // bottom right
-                Vector3 tr = interior.GridPointToWorldPoint(x + 1, y + 1, false); //top right
+                Vector3 tl = interior.GridPointToWorldPoint(x, z + 1, false); // top left
+                Vector3 br = interior.GridPointToWorldPoint(x + 1, z, false); // bottom right
+                Vector3 tr = interior.GridPointToWorldPoint(x + 1, z + 1, false); //top right
                 
-                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, y), borders, rooms);
-                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x + 1, y), borders, rooms);
+                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, z), borders, rooms);
+                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x, z + 1), borders, rooms);
 
-                if (x == 0 || y == 0)
+                if (x == 0 || z == 0)
                 {
-                    Vector3 bl = interior.GridPointToWorldPoint(x, y, false);
-                        
-                    //if (x == 0) ParseForBorder(interior, new Vector3Range(bl, tl), roomA, currentSample, new Vector2Int(x - 1, z), borders);
-                    ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x + 1, y), borders, rooms);
-                    //if (z == 0) ParseForBorder(interior, new Vector3Range(bl, br), roomA, currentSample, new Vector2Int(x, z - 1), borders);
-                    ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x + 1, y), borders, rooms);
+                    Vector3 bl = interior.GridPointToWorldPoint(x, z, false);
+                    
+                    if (x == 0) ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x - 1, z), borders, rooms);
+                    if (z == 0) ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x, z - 1), borders, rooms);
                 }
             }
         }
@@ -70,9 +71,9 @@ public static class BorderSampler
 
         if (indexA == indexB) return;
         
-        KeyValuePair<int, Vector2Int> roomB = new KeyValuePair<int, Vector2Int>(indexB, posB);
+        KeyValuePair<int, Vector2Int> roomB = new(indexB, posB);
             
-        Border newBorder = new Border(roomA, roomB, endPoints);
+        Border newBorder = new(roomA, roomB, endPoints);
 
         int borderIndex = borders.Count;
         borders.Add(newBorder);
