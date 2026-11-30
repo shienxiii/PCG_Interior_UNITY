@@ -30,10 +30,10 @@ public static class BorderSampler
         /// The checks done here will ensure no duplicate border
         for (int x = 0; x < maxX; x++)
         {
-            for (int z = 0; z < maxY; z++)
+            for (int y = 0; y < maxY; y++)
             {
-                Vector2Int posA = new Vector2Int(x, z);
-                int indexA = GridParser.IsValidPoint(grid, posA) ? grid[x, z].RoomIndex : -1;
+                Vector2Int posA = new Vector2Int(x, y);
+                int indexA = GridParser.IsValidPoint(grid, posA) ? grid[x, y].RoomIndex : -1;
                 KeyValuePair<int, Vector2Int> roomA = new(indexA, posA);
                 
                 // ReSharper disable once InvalidXmlDocComment
@@ -43,19 +43,19 @@ public static class BorderSampler
                  *  bl---br
                  */
                     
-                Vector3 tl = interior.GridPointToWorldPoint(x, z + 1, false); // top left
-                Vector3 br = interior.GridPointToWorldPoint(x + 1, z, false); // bottom right
-                Vector3 tr = interior.GridPointToWorldPoint(x + 1, z + 1, false); //top right
+                Vector3 tl = interior.GridPointToWorldPoint(x, y + 1, false); // top left
+                Vector3 br = interior.GridPointToWorldPoint(x + 1, y, false); // bottom right
+                Vector3 tr = interior.GridPointToWorldPoint(x + 1, y + 1, false); //top right
                 
-                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, z), borders, rooms);
-                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x, z + 1), borders, rooms);
+                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, y), borders, rooms);
+                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x, y + 1), borders, rooms);
 
-                if (x == 0 || z == 0)
+                if (x == 0 || y == 0)
                 {
-                    Vector3 bl = interior.GridPointToWorldPoint(x, z, false);
+                    Vector3 bl = interior.GridPointToWorldPoint(x, y, false);
                     
-                    if (x == 0) ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x - 1, z), borders, rooms);
-                    if (z == 0) ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x, z - 1), borders, rooms);
+                    if (x == 0) ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x - 1, y), borders, rooms);
+                    if (y == 0) ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x, y - 1), borders, rooms);
                 }
             }
         }
