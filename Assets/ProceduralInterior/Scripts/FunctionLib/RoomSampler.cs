@@ -350,6 +350,41 @@ namespace ProceduralInterior.FunctionLib
             return false;
         }
 
+        private static bool CanBreakDirectPath(RoomBorders[] rooms, int roomA, int roomB)
+        {
+            if (rooms == null || rooms.Length == 0 || roomA < 0 || roomB < 0 ||
+                roomA >= rooms.Length || roomB >= rooms.Length) return false;
+
+            HashSet<int> visited = new HashSet<int>();
+            Queue<int> queue = new Queue<int>();
+
+            visited.Add(roomA);
+            queue.Enqueue(roomA);
+
+            while (queue.Count > 0)
+            {
+                int roomIndex = queue.Dequeue();
+                RoomBorders room = rooms[roomIndex];
+
+                foreach (KeyValuePair<int, List<int>> n in room.Neighbours)
+                {
+                    // ignore direct connection between roomA and roomB
+                    if (roomIndex == roomA && n.Key == roomB) continue;
+
+                    // otherwise add unvisited room to the queue
+                    if (visited.Add(n.Key))
+                    {
+                        // if we reached roomB, then prematurely end this and return true
+                        if (n.Key == roomB) return true;
+
+                        queue.Enqueue(n.Key);
+                    }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Go through all Room's relations in an Interior and determine if it certain rooms can still
         /// be reached if it's connection is severed with another room.
@@ -401,6 +436,55 @@ namespace ProceduralInterior.FunctionLib
                     // Add reference to door
                     interior.Rooms[roomIndex].AddDoor(nextIndex, borderIndex);
                     interior.Rooms[nextIndex].AddDoor(roomIndex, borderIndex);
+                }
+            }
+        }
+
+        public static void SampleDoor(Interior interior, List<Border> borders, RoomBorders[] rooms)
+        {
+            if (!interior || borders == null || rooms == null) return;
+
+            Sample[,] grid = interior.Grid;
+            
+            for(int i = 0; i < rooms.Length; i++)
+            {
+                RoomBorders current = rooms[i];
+                   
+                // TODO: FIX RoomBorders.Neighbours, don't use Dictionary
+                foreach (KeyValuePair<int, List<int>> neighbour in current.Neighbours)
+                {
+                    // ignore all previously evaluated neighbour to prevent doubling
+                    if (neighbour.Key < i) continue;
+
+                    RoomBorders next = rooms[neighbour.Key];
+                    
+                    bool canBreakPath = CanBreakDirectPath(rooms, i, neighbour.Key);
+                    bool keepPath = (interior.SamplingRandom.Next(4)) == 0; // keep path 25% of the time if can break
+                    
+                    if (canBreakPath && !keepPath)
+                    {
+                        current.Neighbours.Remove(neighbour.Key);
+                        next.Neighbours.Remove(i);
+                        continue;
+                    }
+                    
+                    int borderIndex = SamplerHelperFunctions.GetRandomElement(neighbour.Value, interior.SamplingRandom);
+                    
+                    // flag the selected border for a door
+                    Border newDoor = borders[borderIndex];
+                    newDoor.IsDoor = true;
+                    borders[borderIndex] = newDoor;
+
+                    KeyValuePair<int, Vector2Int> roomA = newDoor.RoomA;
+                    KeyValuePair<int, Vector2Int> roomB = newDoor.RoomB;
+                    
+                    // flag the samples on both sides
+                    grid[roomA.Value.x, roomA.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
+                    grid[roomB.Value.x, roomB.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
+                    
+                    // Add index to the reserved sample to the Room holding it
+                    interior.Rooms[roomA.Key].AddReservedSample(roomA.Value);
+                    interior.Rooms[roomB.Key].AddReservedSample(roomB.Value);
                 }
             }
         }

@@ -53,7 +53,7 @@ MonoBehaviour:
     Flags: 1
   - Point: {x: 0, y: 1}
     Flags: 5
-  _drawDebug: 0
+  _drawDebug: 1
 --- !u!1 &7424901092901616752
 GameObject:
   m_ObjectHideFlags: 0

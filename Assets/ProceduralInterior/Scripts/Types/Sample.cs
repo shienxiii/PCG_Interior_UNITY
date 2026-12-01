@@ -6,14 +6,14 @@ namespace ProceduralInterior.Types
     [System.Flags]
     public enum SampleFlags : byte
     {
-        FREE         = 0,
-        BLOCKING     = 1 << 0,
-        RESERVED     = 1 << 1,
-        PATH         = 1 << 2,
-        WALL         = 1 << 3,
-        DOOR         = 1 << 4,
-        CULL_FLOOR   = 1 << 6,
-        CULL_CEILING = 1 << 7
+        FREE         = 0,      // no flag, free to use as path
+        BLOCKING     = 1 << 0, // prevents sample from being used as path
+        RESERVED     = 1 << 1, // sample point that must be reachable
+        PATH         = 1 << 2, // open BLOCKING sample to being usable as path(use with caution)
+        WALL         = 1 << 3, // used to indicate there's a wall between this sample and one of its direct neighbour
+        DOOR         = 1 << 4, // indicate a WALL sample as a door, allow pathfinding to traverse to room with another room index
+        CULL_FLOOR   = 1 << 6, // indicate that floor should not be spawned
+        CULL_CEILING = 1 << 7  // indicate that ceiling should not be spawned
     }
     
     /// <summary>

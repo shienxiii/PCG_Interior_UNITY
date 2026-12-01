@@ -31,7 +31,7 @@ MonoBehaviour:
   _defaultCeiling:
     _prefab: {fileID: 0}
     _dimension: {x: 0, y: 0, z: 0}
-  _sampleDimension: {x: 2, y: 3}
+  _sampleDimension: {x: 1.5, y: 3}
   _roomSizeOffset: 5
   _minSamplesPerRoom: 4
   _offsetWallEndPoints: 1

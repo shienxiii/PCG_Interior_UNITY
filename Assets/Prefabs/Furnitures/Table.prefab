@@ -53,7 +53,7 @@ MonoBehaviour:
   _samples:
   - Point: {x: 0, y: 0}
     Flags: 1
-  _drawDebug: 0
+  _drawDebug: 1
 --- !u!1001 &1853093866518354712
 PrefabInstance:
   m_ObjectHideFlags: 0
