@@ -220,137 +220,7 @@ namespace ProceduralInterior.FunctionLib
             return newIndex;
         }
 
-        /// <summary>
-        /// Sample an Interior's grid an determine indentify the borders
-        /// between rooms and what room is directly next to each other
-        /// </summary>
-        /// <param name="interior">the Interior to sample</param>
-        public static void SampleBorder(Interior interior)
-        {
-            if (!interior || interior.Grid == null)
-                return;
-
-            Vector2Int gridSize = new Vector2Int(interior.Grid.GetLength(0), interior.Grid.GetLength(1));
-
-            HashSet<Border> borders = new HashSet<Border>();
-
-            for (int x = 0; x < gridSize.x; x++)
-            {
-                for (int z = 0; z < gridSize.y; z++)
-                {
-                    int roomA = x > -1 && z > -1 && interior.Grid[x, z] != null ? interior.Grid[x, z].RoomIndex : -1;
-
-                    Vector2Int currentSample = new Vector2Int(x, z);
-                    
-                    // ReSharper disable once InvalidXmlDocComment
-                    /** Grid Guide
-                     *  tl---tr    
-                     *  |    |
-                     *  bl---br
-                     */
-                    
-                    Vector3 tl = interior.GridPointToWorldPoint(x, z + 1, false); // top left
-                    Vector3 br = interior.GridPointToWorldPoint(x + 1, z, false); // bottom right
-                    Vector3 tr = interior.GridPointToWorldPoint(x + 1, z + 1, false); //top right
-
-                    ParseForBorder(interior, new Vector3Range(br, tr), roomA, currentSample, new Vector2Int(x + 1, z), borders);
-                    ParseForBorder(interior, new Vector3Range(tl, tr), roomA, currentSample, new Vector2Int(x, z + 1), borders);
-
-                    if (x == 0 || z == 0)
-                    {
-                        Vector3 bl = interior.GridPointToWorldPoint(x, z, false);
-                        
-                        if (x == 0) ParseForBorder(interior, new Vector3Range(bl, tl), roomA, currentSample, new Vector2Int(x - 1, z), borders);
-                        if (z == 0) ParseForBorder(interior, new Vector3Range(bl, br), roomA, currentSample, new Vector2Int(x, z - 1), borders);
-                    }
-                }
-            }
-        }
-        
-        // Test if there is a border between 2 sample points and create the border
-        private static void ParseForBorder(Interior interior, in Vector3Range endPoints, in int indexA,
-                                            in Vector2Int sampleA, in Vector2Int sampleB, HashSet<Border> borders)
-        {
-            // no need to null check here since everything should have been checked by calling function prior
-            Sample[,] grid = interior.Grid;
-
-            // test to see if next sample is within grid
-            int indexB = GridParser.IsValidPoint(grid, sampleB) ? grid[sampleB.x, sampleB.y].RoomIndex : -1;
-
-            if (indexA == indexB) return;
-
-            KeyValuePair<int, Vector2Int> roomA = new KeyValuePair<int, Vector2Int>(indexA, sampleA);
-            KeyValuePair<int, Vector2Int> roomB = new KeyValuePair<int, Vector2Int>(indexB, sampleB);
-            
-            Border newBorder = new Border(roomA, roomB, endPoints);
-
-            if (!borders.Add(newBorder)) return;
-
-            int borderIndex = interior.Borders.Count;
-            interior.Borders.Add(newBorder);
-
-            void SetBorder(in Vector2Int sample, in int roomIndex)
-            {
-                grid[sample.x, sample.y].AddFlag(SampleFlags.WALL);
-                interior.Rooms[roomIndex].AddBorder(borderIndex);
-            }
-            
-            // add reference to the sample in the rooms
-            if (indexA >= 0) SetBorder(sampleA, indexA);
-            if (indexB >= 0) SetBorder(sampleB, indexB);
-
-            // if roomA and roomB are index to actual room, add room connection here
-            if (indexA > -1 && indexB > -1)
-            {
-                interior.Rooms[indexA].AddNeighbourForRoom(indexB, borderIndex);
-                interior.Rooms[indexB].AddNeighbourForRoom(indexA, borderIndex);
-            }
-
-        }
-
-        /// <summary>
-        /// Test if we can break connection between 2 rooms
-        /// </summary>
-        /// <param name="inRooms">list holding the rooms</param>
-        /// <param name="roomA">index of room 1</param>
-        /// <param name="roomB">index of room 2</param>
-        /// <returns></returns>
-        private static bool CanBreakDirectPath(List<Room> inRooms, int roomA, int roomB)
-        {
-            if (inRooms == null || inRooms.Count == 0 || roomA < 0 || roomB < 0 ||
-                roomA >= inRooms.Count || roomB >= inRooms.Count) return false;
-
-            HashSet<int> visited = new HashSet<int>();
-            Queue<int> queue = new Queue<int>();
-
-            visited.Add(roomA);
-            queue.Enqueue(roomA);
-
-            while (queue.Count > 0)
-            {
-                int roomIndex = queue.Dequeue();
-                Room room = inRooms[roomIndex];
-
-                foreach (KeyValuePair<int, List<int>> n in room.Neighbours)
-                {
-                    // ignore direct connection between roomA and roomB
-                    if (roomIndex == roomA && n.Key == roomB) continue;
-
-                    // otherwise add unvisited room to the queue
-                    if (visited.Add(n.Key))
-                    {
-                        // if we reached roomB, then prematurely end this and return true
-                        if (n.Key == roomB) return true;
-
-                        queue.Enqueue(n.Key);
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        private static bool CanBreakDirectPath(RoomBorders[] rooms, int roomA, int roomB)
+       private static bool CanBreakDirectPath(RoomBorders[] rooms, int roomA, int roomB)
         {
             if (rooms == null || rooms.Length == 0 || roomA < 0 || roomB < 0 ||
                 roomA >= rooms.Length || roomB >= rooms.Length) return false;
@@ -385,90 +255,35 @@ namespace ProceduralInterior.FunctionLib
             return false;
         }
 
-        /// <summary>
-        /// Go through all Room's relations in an Interior and determine if it certain rooms can still
-        /// be reached if it's connection is severed with another room.
-        /// If yes, flip coins and determine whether to sever it or keep it
-        /// </summary>
-        /// <param name="interior"></param>
-        public static void SampleDoor(Interior interior)
+        public static void SamplePathAndDoor(Interior interior, List<Border> borders, RoomBorders[] roomBorders)
         {
-            if (interior == null) return;
-
-            for (int roomIndex = 0; roomIndex < interior.Rooms.Count; roomIndex++)
-            {
-                Room room = interior.Rooms[roomIndex];
-                Dictionary<int, List<int>> neighbour = room.Neighbours;
-                List<int> nextRooms = room.Neighbours.Keys.ToList();
-
-                foreach (int nextIndex in nextRooms)
-                {
-                    // Check if we want to establish path with this room or break the path
-                    bool canBreakPath = CanBreakDirectPath(interior.Rooms, roomIndex, nextIndex);
-                    bool keepPath = (interior.SamplingRandom.Next(100) % 4) > 2;
-
-                    if (canBreakPath && !keepPath)
-                    {
-                        interior.Rooms[roomIndex].RemoveNeighbourForRoom(nextIndex);
-                        interior.Rooms[nextIndex].RemoveNeighbourForRoom(roomIndex);
-                        continue;
-                    }
-
-                    int borderIndex = SamplerHelperFunctions.GetRandomElement(neighbour[nextIndex], interior.SamplingRandom);
-
-                    // flag the selected border for a door
-                    Border newDoor = interior.Borders[borderIndex];
-                    newDoor.IsDoor = true;
-                    interior.Borders[borderIndex] = newDoor;
-
-                    // flag the samples on both sides
-                    interior.Grid[newDoor.RoomA.Value.x, newDoor.RoomA.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
-                    interior.Grid[newDoor.RoomB.Value.x, newDoor.RoomB.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
-
-                    // Add index to the served sample to the Room holding it
-                    interior.Rooms[newDoor.RoomA.Key].AddReservedSample(newDoor.RoomA.Value);
-                    interior.Rooms[newDoor.RoomB.Key].AddReservedSample(newDoor.RoomB.Value);
-
-                    // Remove both rooms from each others _neighbours to prevent doubling
-                    interior.Rooms[roomIndex].RemoveNeighbourForRoom(nextIndex);
-                    interior.Rooms[nextIndex].RemoveNeighbourForRoom(roomIndex);
-
-                    // Add reference to door
-                    interior.Rooms[roomIndex].AddDoor(nextIndex, borderIndex);
-                    interior.Rooms[nextIndex].AddDoor(roomIndex, borderIndex);
-                }
-            }
-        }
-
-        public static void SampleDoor(Interior interior, List<Border> borders, RoomBorders[] rooms)
-        {
-            if (!interior || borders == null || rooms == null) return;
+            if (!interior || borders == null || roomBorders == null) return;
 
             Sample[,] grid = interior.Grid;
             
-            for(int i = 0; i < rooms.Length; i++)
+            for(int i = 0; i < roomBorders.Length; i++)
             {
-                RoomBorders current = rooms[i];
-                   
-                // TODO: FIX RoomBorders.Neighbours, don't use Dictionary
-                foreach (KeyValuePair<int, List<int>> neighbour in current.Neighbours)
+                RoomBorders current = roomBorders[i];
+                int[] neighbours = current.Neighbours.Keys.ToArray();
+
+                foreach (int n in neighbours)
                 {
                     // ignore all previously evaluated neighbour to prevent doubling
-                    if (neighbour.Key < i) continue;
+                    if (n < i) continue;
 
-                    RoomBorders next = rooms[neighbour.Key];
+                    RoomBorders next = roomBorders[n];
                     
-                    bool canBreakPath = CanBreakDirectPath(rooms, i, neighbour.Key);
+                    bool canBreakPath = CanBreakDirectPath(roomBorders, i, n);
                     bool keepPath = (interior.SamplingRandom.Next(4)) == 0; // keep path 25% of the time if can break
                     
                     if (canBreakPath && !keepPath)
                     {
-                        current.Neighbours.Remove(neighbour.Key);
+                        current.Neighbours.Remove(n);
                         next.Neighbours.Remove(i);
                         continue;
                     }
                     
-                    int borderIndex = SamplerHelperFunctions.GetRandomElement(neighbour.Value, interior.SamplingRandom);
+                    int borderIndex = SamplerHelperFunctions.GetRandomElement(current.Neighbours[n], interior.SamplingRandom);
                     
                     // flag the selected border for a door
                     Border newDoor = borders[borderIndex];

@@ -56,32 +56,6 @@ namespace ProceduralInterior
             _span = new GridSpan(samples);
         }
 
-        public void AddNeighbourForRoom(int connectingRoom, int wallIndex)
-        {
-            if (!_neighbours.ContainsKey(connectingRoom))
-                _neighbours.Add(connectingRoom, new List<int> { wallIndex });
-            else
-                _neighbours[connectingRoom].Add(wallIndex);
-        }
-
-        public void RemoveNeighbourForRoom(int connectingRoom)
-        {
-            _neighbours.Remove(connectingRoom);
-        }
-
-        public void AddBorder(int wallIndex)
-        {
-            _borders.Add(wallIndex);
-        }
-
-        public bool AddDoor(int nextRoomIndex, int wallIndex)
-        {
-            if (_doorWalls.ContainsKey(nextRoomIndex)) return false;
-
-            _doorWalls.Add(nextRoomIndex, wallIndex);
-            return true;
-        }
-
         public void AddReservedSample(Vector2Int inSampleIndex)
         {
             _reserved.Add(inSampleIndex);

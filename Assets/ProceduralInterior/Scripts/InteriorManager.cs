@@ -88,15 +88,10 @@ namespace ProceduralInterior
             
             // With the grid sampled, now we want to sample for rooms
             RoomSampler.GenerateRooms(interior, validSamples);
-            //RoomSampler.SampleBorder(interior);
-            BorderSampler.SampleBorders(interior, out List<Border> borders, out RoomBorders[] rooms);
-            //RoomSampler.SampleDoor(interior);
-            RoomSampler.SampleDoor(interior, borders, rooms);
-            // TODO: Rework GenerateWallForRoom, create the wall and create reference to door location
+            BorderSampler.SampleBorders(interior, out List<Border> borders, out RoomBorders[] roomBorders);
+            RoomSampler.SamplePathAndDoor(interior, borders, roomBorders);
 
-            /*for (int i = 0; i < interior.Rooms.Count; i++)
-                WallSampler.GenerateWallForRoom(interior, i);*/
-            
+            WallSampler.GenerateWallForInterior(interior, borders, roomBorders);
         }
 
         private static void SetThemes(Interior interior, InteriorTheme interiorTheme)

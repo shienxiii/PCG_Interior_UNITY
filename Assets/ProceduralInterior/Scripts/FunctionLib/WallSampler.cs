@@ -6,39 +6,32 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class WallSampler
     {
-        public static void GenerateWallForInterior(Interior interior)
+        public static void GenerateWallForInterior(Interior interior, List<Border> borders, RoomBorders[] roomBorders)
         {
-            if (!interior || interior.Grid == null ||
-                interior.Rooms == null || interior.Rooms.Count == 0) return;
-        }
+            if (!interior || borders == null || roomBorders == null || interior.Grid == null ||
+                interior.Rooms == null || interior.Rooms.Count == 0 &&
+                interior.Rooms.Count != roomBorders.Length) return;
 
+            for(int i = 0; i < roomBorders.Length; i++)
+            {
+                RoomBorders current = roomBorders[i];
+                Room room = interior.Rooms[i];
+                
+                if(current == null || room == null) continue;
 
-        /// <summary>
-        /// Generate a list of Wall for a room based on the WallSample stored in the owning Interior
-        /// </summary>
-        /// <param name="interior">The Interior that owns the room</param>
-        /// <param name="inRoomIndex">Index of room to generate walls</param>
-        public static void GenerateWallForRoom(Interior interior, int inRoomIndex)
-        {
-            // null check and index check
-            if (interior == null || inRoomIndex < 0 || inRoomIndex >= interior.Rooms.Count) return;
-
-            Room room = interior.Rooms[inRoomIndex];
-            if (room == null) return;
-
-            List<WallGroup> wallGroups = SortBorders(interior.Borders, inRoomIndex, room.Borders, room.Walls);
-            if (wallGroups == null) return;
-
-            foreach (WallGroup wallGroup in wallGroups)
-                MergeWalls(wallGroup, room);
+                List<WallGroup> wallGroups = SortBorders(borders, i, current.Borders, room.Walls);
+                
+                foreach (WallGroup wallGroup in wallGroups)
+                    MergeWalls(wallGroup, room);
+            }
         }
 
         /// <summary>
         /// Sorts out the Borders into WallGroups based on their direction and linearity 
         /// </summary>
-        /// <param name="inSamples">Border samples from the owning Interior</param>
+        /// <param name="inSamples">Border samples holding all the parsed Borders</param>
         /// <param name="inRoomIndex">Index of the room we are sorting for</param>
-        /// <param name="inWallIndexes">index of the borders making up the target room we're sorting for</param>
+        /// <param name="inWallIndexes">Index of the borders making up the target room we're sorting for</param>
         /// <param name="outDoors">If a Border sample is marked door, we're taking it our of the sorted list and create the Wall early here</param>
         private static List<WallGroup> SortBorders(List<Border> inSamples, int inRoomIndex, List<int> inWallIndexes, List<Wall> outDoors)
         {

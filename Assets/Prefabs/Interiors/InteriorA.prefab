@@ -118,7 +118,7 @@ MonoBehaviour:
     - Position:
         x: 19.75
         y: 0
-        z: -24.75
+        z: -25.18
       TangentIn:
         x: 0
         y: 0
@@ -136,7 +136,7 @@ MonoBehaviour:
     - Position:
         x: -14.4
         y: 0
-        z: -24.5
+        z: -24.93
       TangentIn:
         x: 0
         y: 0
@@ -245,13 +245,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e6b452712f6e154b9747f2cb03a5cdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProceduralInterior.Interior
-  _id: 67073783-5d55-42d3-b1ba-5cb43a9d7e53
+  _assetID: 07363d21-4aa2-418c-8ccb-a6567ca4d138
+  _theme: {fileID: 0}
+  _areas: {fileID: 0}
   _splineToDebug: 0
   _applySeed: 0
   _debugRoomSeed: 5000
   _debugFurnishingSeed: 5000
+  _drawSamples: 0
   _drawFloor: 0
   _drawWall: 0
   _drawReserved: 0
   _spawnStructures: 0
+  _spawnFurnishing: 0
   _debugTheme: {fileID: 0}

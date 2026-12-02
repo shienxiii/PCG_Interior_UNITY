@@ -963,15 +963,15 @@ MonoBehaviour:
   _theme: {fileID: 0}
   _areas: {fileID: 1248416782}
   _splineToDebug: 0
-  _applySeed: 1
-  _debugRoomSeed: 41962715
-  _debugFurnishingSeed: 743334371
-  _drawSamples: 0
-  _drawFloor: 0
+  _applySeed: 0
+  _debugRoomSeed: 663995892
+  _debugFurnishingSeed: 472778424
+  _drawSamples: 1
+  _drawFloor: 1
   _drawWall: 0
   _drawReserved: 0
-  _spawnStructures: 1
-  _spawnFurnishing: 1
+  _spawnStructures: 0
+  _spawnFurnishing: 0
   _debugTheme: {fileID: 11400000, guid: 281e0a997b06dfb41b9a7d7d8d9417d0, type: 2}
 --- !u!114 &1248416782
 MonoBehaviour:
@@ -1058,7 +1058,7 @@ MonoBehaviour:
     - Position:
         x: 19.75
         y: 0
-        z: -24.75
+        z: -25.18
       TangentIn:
         x: 0
         y: 0
@@ -1076,7 +1076,7 @@ MonoBehaviour:
     - Position:
         x: -14.4
         y: 0
-        z: -24.5
+        z: -24.93
       TangentIn:
         x: 0
         y: 0
