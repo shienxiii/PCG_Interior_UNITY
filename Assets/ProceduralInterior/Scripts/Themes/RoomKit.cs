@@ -11,17 +11,17 @@ public struct StructurePrefab
     public Vector3 Dimension => _dimension;
 }
 
-[CreateAssetMenu(fileName = "RoomKit", menuName = "Scriptable Objects/RoomKit")]
-public class RoomKit : ScriptableObject
+[Serializable]
+public struct RoomKit
 {
-    [SerializeField] private StructurePrefab _floor;
-    [SerializeField] private StructurePrefab _wall;
-    [SerializeField] private StructurePrefab _doorWall;
-    [SerializeField] private StructurePrefab _ceiling;
+    [SerializeField] private Structure _floor;
+    [SerializeField] private Structure _wall;
+    [SerializeField] private Structure _doorWall;
+    [SerializeField] private Structure _ceiling;
 
-    public StructurePrefab Floor;
-    public StructurePrefab Wall;
-    public StructurePrefab DoorWall;
-    public StructurePrefab Ceiling;
+    public Structure Floor => _floor;
+    public Structure Wall => _wall;
+    public Structure DoorWall => _doorWall;
+    public Structure Ceiling => _ceiling;
 
 }

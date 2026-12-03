@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteriorTheme
   _name: 
   _rooms:
-  - Theme: {fileID: 0}
+  - Theme: {fileID: 11400000, guid: 281e0a997b06dfb41b9a7d7d8d9417d0, type: 2}
     Count: 1
-  _defaultRoomKit: {fileID: 0}
+  _defaultRoomKit:
+    _floor: {fileID: 0}
+    _wall: {fileID: 0}
+    _doorWall: {fileID: 0}
+    _ceiling: {fileID: 0}

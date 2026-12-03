@@ -16,25 +16,17 @@ namespace ProceduralInterior
         // Starting and ending grid point of the rectangle making up this room
         private GridSpan _span;
         
-        private List<GridSpan> _spaces           = new(); // collection of rectangles made up of all the samples of this room
-        private List<int> _borders               = new(); // indexes the border samples in owning Interior
-        private List<Wall> _walls                = new(); // walls making up and facing this room
-        private List<Vector2Int> _reserved       = new(); // indexes to samples within this room marked as reserved
-        private List<GameObject> _structures     = new(); // GameObjects making up this Room, mainly the walls, floors and ceiling
-        private Dictionary<int, int> _doorWalls  = new(); // Key: Index of next room | Value: wall index in owning Interior for the door
+        private List<GridSpan> _spaces                   = new(); // collection of rectangles made up of all the samples of this room
+        private List<Wall> _walls                        = new(); // walls making up and facing this room
+        private List<Vector2Int> _reserved               = new(); // indexes to samples within this room marked as reserved
+        private List<GameObject> _structures             = new(); // GameObjects making up this Room, mainly the walls, floors and ceiling
+        private Dictionary<int, Vector2Int> _neighbours  = new(); // Key: Index of next room | Value: sample position to the door linked to the neighbour
 
-        public GridSpan Span                  => _span;
-        public List<GridSpan> Spaces          => _spaces;
-        public List<int> Borders              => _borders;
-        public List<Wall> Walls               => _walls;
-        public List<Vector2Int> Reserved      => _reserved;
-        public Dictionary<int, int> DoorWalls => _doorWalls;
-
-        // Temporary Dictionary to the list of walls that can be converted to a door to another room
-        // Key: Next room index | Value: Walls separating this room from the next room
-        // NOTE: Should be empty after door assignment
-        private Dictionary<int, List<int>> _neighbours = new();
-        public Dictionary<int, List<int>> Neighbours   => _neighbours;
+        public GridSpan Span                           => _span;
+        public List<GridSpan> Spaces                   => _spaces;
+        public List<Wall> Walls                        => _walls;
+        public List<Vector2Int> Reserved               => _reserved;
+        public Dictionary<int, Vector2Int> _Neighbours => _neighbours;
 
         #if UNITY_EDITOR
             public Color debugColor;
@@ -56,6 +48,12 @@ namespace ProceduralInterior
             _span = new GridSpan(samples);
         }
 
+        public void AddNeighbour(int neighbourIndex, Vector2Int doorSample)
+        {
+            _neighbours.Add(neighbourIndex, doorSample);
+            _reserved.Add(doorSample);
+        }
+
         public void AddReservedSample(Vector2Int inSampleIndex)
         {
             _reserved.Add(inSampleIndex);
@@ -65,6 +63,8 @@ namespace ProceduralInterior
         {
             _reserved.AddRange(inSamples);
         }
+        
+        
 
         /// <summary>
         /// Convert a Vector2Int from Room's relative point to the owning Interior's relative point

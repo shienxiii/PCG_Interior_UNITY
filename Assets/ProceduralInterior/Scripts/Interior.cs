@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using ProceduralInterior.Types;
-using ProceduralInterior.Structures;
 using ProceduralInterior.FunctionLib;
 using UnityEngine.Splines;
 using Debug = UnityEngine.Debug;
@@ -221,7 +220,8 @@ namespace ProceduralInterior
                 float furnished = stopwatch.ElapsedMilliseconds;
                 
                 if(_spawnStructures)
-                    InteriorSpawner.SpawnStructures(this);
+                    InteriorObjectPool.SpawnInteriorStructures(this);
+                    //InteriorSpawner.SpawnStructures(this);
                 
                 float structure = stopwatch.ElapsedMilliseconds;
                 

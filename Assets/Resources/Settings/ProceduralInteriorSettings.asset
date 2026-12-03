@@ -19,6 +19,11 @@ MonoBehaviour:
   - Prefabs: {fileID: 4906494016395526968, guid: a7f8f75cdbc9b4a4c99d92b188daf9e1, type: 3}
     MinRoomCount: 13
     MaxRoomCount: 17
+  _defaultRoomKit:
+    _floor: {fileID: 4029753529695232048, guid: db6df5fd634570d4399c39263c1e2ff1, type: 3}
+    _wall: {fileID: 507458709886755475, guid: 4c46a9b313cb2874dbff056c01b9c387, type: 3}
+    _doorWall: {fileID: 329822354534019277, guid: c34956e9ae199f549b1ef71141312c7a, type: 3}
+    _ceiling: {fileID: 0}
   _defaultGround:
     _prefab: {fileID: 1847223854238304986, guid: db6df5fd634570d4399c39263c1e2ff1, type: 3}
     _dimension: {x: 1, y: 1, z: 1}

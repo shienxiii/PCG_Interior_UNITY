@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
-using ProceduralInterior.Structures;
 using UnityEngine;
 
 namespace ProceduralInterior
@@ -67,11 +66,14 @@ namespace ProceduralInterior
             Interior prefab = option.Prefabs;
 
             if (!prefab) return;
+            
 
-            Interior newInterior = InteriorSpawner.SpawnInterior(prefab, _random, Vector3.zero);
+            float yRotate = (_random.Next() % 4) * 90.0f;
+            Interior newInterior = Instantiate(prefab, Vector3.zero, Quaternion.Euler(0.0f, yRotate, 0.0f));
             SampleInterior(newInterior);
             SetThemes(newInterior, testTheme);
-            InteriorSpawner.SpawnStructures(newInterior);
+            
+            InteriorObjectPool.SpawnInteriorStructures(newInterior);
         }
 
         // Sample everything from the interior to furniture placements
@@ -90,7 +92,6 @@ namespace ProceduralInterior
             RoomSampler.GenerateRooms(interior, validSamples);
             BorderSampler.SampleBorders(interior, out List<Border> borders, out RoomBorders[] roomBorders);
             RoomSampler.SamplePathAndDoor(interior, borders, roomBorders);
-
             WallSampler.GenerateWallForInterior(interior, borders, roomBorders);
         }
 

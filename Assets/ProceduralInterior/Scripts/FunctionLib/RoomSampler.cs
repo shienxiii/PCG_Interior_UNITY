@@ -298,8 +298,8 @@ namespace ProceduralInterior.FunctionLib
                     grid[roomB.Value.x, roomB.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
                     
                     // Add index to the reserved sample to the Room holding it
-                    interior.Rooms[roomA.Key].AddReservedSample(roomA.Value);
-                    interior.Rooms[roomB.Key].AddReservedSample(roomB.Value);
+                    interior.Rooms[roomA.Key].AddNeighbour(roomB.Key, roomA.Value);
+                    interior.Rooms[roomB.Key].AddNeighbour(roomA.Key, roomB.Value);
                 }
             }
         }

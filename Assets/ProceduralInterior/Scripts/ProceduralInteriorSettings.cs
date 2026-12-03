@@ -10,6 +10,7 @@ namespace ProceduralInterior
     {
         [Header("Assets")]
         [SerializeField] private List<InteriorSettings> _interiors = new();
+        [SerializeField] private RoomKit _defaultRoomKit;
         [SerializeField] private StructurePrefab _defaultGround;
         [SerializeField] private StructurePrefab _defaultWall;
         [SerializeField] private StructurePrefab _defaultDoorWall;
@@ -23,6 +24,7 @@ namespace ProceduralInterior
         [SerializeField] private float _offsetLength = 0.075f;
 
         public List<InteriorSettings> Interior => _interiors;
+        public RoomKit DefaultRoomKit => _defaultRoomKit;
         public StructurePrefab DefaultGround => _defaultGround;
         public StructurePrefab DefaultWall => _defaultWall;
         public StructurePrefab DefaultDoorWall => _defaultDoorWall;
@@ -97,6 +99,7 @@ namespace ProceduralInterior
                 {
                     SerializedObject serializedObject = ProceduralInteriorSettings.GetSerializedSettings();
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_interiors"), new GUIContent("Interiors"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultRoomKit"), new GUIContent("Default Room Kit"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultGround"), new GUIContent("Default Ground"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultWall"), new GUIContent("Default Wall"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultDoorWall"), new GUIContent("Default Door Wall"));

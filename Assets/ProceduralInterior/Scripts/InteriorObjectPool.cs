@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using ProceduralInterior;
+using ProceduralInterior.Types;
 using UnityEngine;
 
 public class ObjectPool
@@ -57,10 +58,13 @@ public class InteriorObjectPool : MonoBehaviour
     public static void RunSpawnJob()
     {
         Clear();
-        
+
         foreach (KeyValuePair<Interior, Queue<FurnishingSpawnJob>> spawnJobs in _spawnJobs)
+        {
+            
             SpawnForPair(spawnJobs);
-        
+        }
+
         _spawnJobs.Clear();
     }
 
@@ -98,6 +102,80 @@ public class InteriorObjectPool : MonoBehaviour
             _furnishingPool[prefab].Active.Enqueue(instance.gameObject);
         }
 
+    }
+
+    public static void SpawnInteriorStructures(Interior interior)
+    {
+        if (!interior || interior.Rooms.Count == 0) return;
+
+        ProceduralInteriorSettings settings = InteriorManager.Settings;
+        if (!settings) return;
+        
+        foreach (var room in interior.Rooms)
+        {
+            SpawnWalls(interior, room, settings);
+            SpawnGroundAndCeiling(interior, room, settings);
+        }
+    }
+    
+    private static void SpawnWalls(Interior interior, Room inRoom, ProceduralInteriorSettings inSettings)
+    {
+        if (!interior || inRoom == null || !inSettings) return;
+
+        foreach (Wall wall in inRoom.Walls)
+        {
+            StructurePrefab prefab = wall.IsDoor ? inSettings.DefaultDoorWall : inSettings.DefaultWall;
+            if(!prefab.Prefab) continue;
+        
+            // Assuming wall prefab is facing z-forward
+            // figure out the wall rotation
+            Quaternion rotation = Quaternion.LookRotation(wall.Normal, Vector3.up);
+        
+            // figure out the required scale on the x-axis
+            float lengthScale = wall.GetLength() / prefab.Dimension.x;
+
+            GameObject newWall = Object.Instantiate(prefab.Prefab, wall.GetCenter(), rotation, _instance.gameObject.transform);
+            newWall.transform.localScale = new Vector3(lengthScale, 1.0f, 1.0f);
+            newWall.transform.parent = interior.transform;
+            inRoom.AddStructure(newWall);
+        }
+    
+    }
+
+    private static void SpawnGroundAndCeiling(Interior interior, Room inRoom, ProceduralInteriorSettings inSettings)
+    {
+        if (!interior || inRoom == null || !inSettings) return;
+
+        StructurePrefab groundPrefab = inSettings.DefaultGround;
+        StructurePrefab ceilingPrefab = inSettings.DefaultCeiling;
+
+        if (!groundPrefab.Prefab && !ceilingPrefab.Prefab) return;
+
+        float sampleDimX = inSettings.SampleDimension.x;
+
+        foreach (GridSpan space in inRoom.Spaces)
+        {
+            Vector3 start = interior.GridPointToWorldPoint(space.Min, false);
+            Vector3 end = interior.GridPointToWorldPoint(space.Max, false) + new Vector3(sampleDimX, 0.0f, sampleDimX);
+            Vector3 center = (start + end) / 2;
+
+            SpawnStructure(groundPrefab, space.GetDimension(), center);
+            SpawnStructure(ceilingPrefab, space.GetDimension(), center);
+        }
+
+        void SpawnStructure(StructurePrefab prefab, Vector2Int spaceDimension, Vector3 point)
+        {
+            if (!prefab.Prefab) return;
+        
+            Vector3 scale = new Vector3(sampleDimX * spaceDimension.x / prefab.Dimension.x,
+                1.0f,
+                sampleDimX * spaceDimension.y / prefab.Dimension.z);
+        
+            GameObject newStructure = Object.Instantiate(prefab.Prefab, point, Quaternion.identity, _instance.gameObject.transform);
+            newStructure.transform.localScale = scale;
+            newStructure.transform.parent = interior.transform;
+            inRoom.AddStructure(newStructure);
+        }
     }
 
     private static void Clear()
