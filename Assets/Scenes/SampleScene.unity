@@ -964,8 +964,8 @@ MonoBehaviour:
   _areas: {fileID: 1248416782}
   _splineToDebug: 0
   _applySeed: 0
-  _debugRoomSeed: 1718359934
-  _debugFurnishingSeed: 1255689468
+  _debugRoomSeed: 171871052
+  _debugFurnishingSeed: 58783315
   _drawSamples: 0
   _drawFloor: 0
   _drawWall: 0

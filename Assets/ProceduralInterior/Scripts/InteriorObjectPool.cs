@@ -23,7 +23,7 @@ public class InteriorObjectPool : MonoBehaviour
 
     private static Dictionary<Interior, Queue<FurnishingSpawnJob>> _spawnJobs = new();
 
-    private static Dictionary<FurnishingBase, ObjectPool> _furnishingPool = new();
+    private static Dictionary<GameObject, ObjectPool> _objectPools = new();
 
     private void Awake()
     {
@@ -57,18 +57,13 @@ public class InteriorObjectPool : MonoBehaviour
 
     public static void RunSpawnJob()
     {
-        Clear();
-
         foreach (KeyValuePair<Interior, Queue<FurnishingSpawnJob>> spawnJobs in _spawnJobs)
-        {
-            
-            SpawnForPair(spawnJobs);
-        }
+            SpawnFurnishingForInterior(spawnJobs);
 
         _spawnJobs.Clear();
     }
 
-    private static void SpawnForPair(KeyValuePair<Interior, Queue<FurnishingSpawnJob>> inJobs)
+    private static void SpawnFurnishingForInterior(KeyValuePair<Interior, Queue<FurnishingSpawnJob>> inJobs)
     {
         Interior interior = inJobs.Key;
         Queue<FurnishingSpawnJob> queue = inJobs.Value;
@@ -81,27 +76,12 @@ public class InteriorObjectPool : MonoBehaviour
     {
         if (!job.Prefab) return;
 
-        FurnishingBase prefab = job.Prefab;
+        GameObject prefab = job.Prefab.gameObject;
         Vector3 pos = interior.GridPointToWorldPoint(job.SpawnPoint);
         Quaternion rot = Quaternion.Euler(0, job.Rotation, 0);
 
-        if(!_furnishingPool.ContainsKey(prefab))
-            _furnishingPool.Add(prefab, new ObjectPool());
-        
-        if (_furnishingPool[prefab].Inactive.Count > 0)
-        {
-            GameObject instance = _furnishingPool[prefab].Inactive.Dequeue();
-            instance.transform.position = pos;
-            instance.transform.rotation = rot;
-            instance.SetActive(true);
-            _furnishingPool[prefab].Active.Enqueue(instance);
-        }
-        else
-        {
-            FurnishingBase instance = Object.Instantiate(job.Prefab, pos, rot, _instance.gameObject.transform);
-            _furnishingPool[prefab].Active.Enqueue(instance.gameObject);
-        }
-
+        GameObject instance = SpawnGameObject(prefab, pos, rot);
+        FurnishingBase furnishing = instance.GetComponent<FurnishingBase>();
     }
 
     public static void SpawnInteriorStructures(Interior interior)
@@ -124,7 +104,7 @@ public class InteriorObjectPool : MonoBehaviour
 
         foreach (Wall wall in inRoom.Walls)
         {
-            StructurePrefab prefab = wall.IsDoor ? inSettings.DefaultDoorWall : inSettings.DefaultWall;
+            StructurePrefab prefab = wall.IsDoor ? inSettings.DefaultRoomKit.DoorWall : inSettings.DefaultRoomKit.Wall;
             if(!prefab.Prefab) continue;
         
             // Assuming wall prefab is facing z-forward
@@ -133,11 +113,9 @@ public class InteriorObjectPool : MonoBehaviour
         
             // figure out the required scale on the x-axis
             float lengthScale = wall.GetLength() / prefab.Dimension.x;
-
-            GameObject newWall = Object.Instantiate(prefab.Prefab, wall.GetCenter(), rotation, _instance.gameObject.transform);
+            
+            GameObject newWall = SpawnGameObject(prefab.Prefab, wall.GetCenter(), rotation);
             newWall.transform.localScale = new Vector3(lengthScale, 1.0f, 1.0f);
-            newWall.transform.parent = interior.transform;
-            inRoom.AddStructure(newWall);
         }
     
     }
@@ -146,8 +124,8 @@ public class InteriorObjectPool : MonoBehaviour
     {
         if (!interior || inRoom == null || !inSettings) return;
 
-        StructurePrefab groundPrefab = inSettings.DefaultGround;
-        StructurePrefab ceilingPrefab = inSettings.DefaultCeiling;
+        StructurePrefab groundPrefab = inSettings.DefaultRoomKit.Floor;
+        StructurePrefab ceilingPrefab = inSettings.DefaultRoomKit.Ceiling;
 
         if (!groundPrefab.Prefab && !ceilingPrefab.Prefab) return;
 
@@ -158,33 +136,58 @@ public class InteriorObjectPool : MonoBehaviour
             Vector3 start = interior.GridPointToWorldPoint(space.Min, false);
             Vector3 end = interior.GridPointToWorldPoint(space.Max, false) + new Vector3(sampleDimX, 0.0f, sampleDimX);
             Vector3 center = (start + end) / 2;
-
-            SpawnStructure(groundPrefab, space.GetDimension(), center);
-            SpawnStructure(ceilingPrefab, space.GetDimension(), center);
-        }
-
-        void SpawnStructure(StructurePrefab prefab, Vector2Int spaceDimension, Vector3 point)
-        {
-            if (!prefab.Prefab) return;
-        
-            Vector3 scale = new Vector3(sampleDimX * spaceDimension.x / prefab.Dimension.x,
+            Vector2Int spaceDimension = space.GetDimension();
+            
+            Vector3 scale = new Vector3(sampleDimX * spaceDimension.x / groundPrefab.Dimension.x,
                 1.0f,
-                sampleDimX * spaceDimension.y / prefab.Dimension.z);
-        
-            GameObject newStructure = Object.Instantiate(prefab.Prefab, point, Quaternion.identity, _instance.gameObject.transform);
-            newStructure.transform.localScale = scale;
-            newStructure.transform.parent = interior.transform;
-            inRoom.AddStructure(newStructure);
+                sampleDimX * spaceDimension.y / groundPrefab.Dimension.z);
+
+            GameObject instance = SpawnGameObject(groundPrefab.Prefab, center, Quaternion.identity);
+            instance.transform.localScale = scale;
         }
     }
-
-    private static void Clear()
+    
+    
+    private static GameObject SpawnGameObject(GameObject prefab, Vector3 pos, Quaternion rot)
     {
-        foreach (ObjectPool pair in _furnishingPool.Values)
+        if (!prefab) return null;
+        
+        if(!_objectPools.ContainsKey(prefab))
+            _objectPools.Add(prefab, new ObjectPool());
+        
+        GameObject instance = null;
+        
+        while (_objectPools[prefab].Inactive.Count > 0)
+        {
+            instance = _objectPools[prefab].Inactive.Dequeue();
+            
+            if(!instance) continue;
+            
+            instance.transform.position = pos;
+            instance.transform.rotation = rot;
+            instance.SetActive(true);
+            break;
+        }
+        
+        if(!instance)
+            instance = Instantiate(prefab, pos, rot, _instance.gameObject.transform);
+
+        if (!instance) return null;
+        
+        _objectPools[prefab].Active.Enqueue(instance);
+
+        return instance;
+    }
+
+    public static void Clear()
+    {
+        foreach (ObjectPool pair in _objectPools.Values)
         {
             while (pair.Active.Count > 0)
             {
                 GameObject instance = pair.Active.Dequeue();
+                if(!instance) continue;
+                    
                 instance.SetActive(false);
                 pair.Inactive.Enqueue(instance);
             }

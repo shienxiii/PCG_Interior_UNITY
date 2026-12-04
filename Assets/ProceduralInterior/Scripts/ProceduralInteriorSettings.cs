@@ -25,11 +25,7 @@ namespace ProceduralInterior
 
         public List<InteriorSettings> Interior => _interiors;
         public RoomKit DefaultRoomKit => _defaultRoomKit;
-        public StructurePrefab DefaultGround => _defaultGround;
-        public StructurePrefab DefaultWall => _defaultWall;
-        public StructurePrefab DefaultDoorWall => _defaultDoorWall;
-        public StructurePrefab DefaultCeiling => _defaultCeiling;
-        
+
         public Vector2 SampleDimension => _sampleDimension;
         public int RoomSizeOffset => _roomSizeOffset;
         public int MinSamplesPerRoom => _minSamplesPerRoom;
@@ -100,11 +96,6 @@ namespace ProceduralInterior
                     SerializedObject serializedObject = ProceduralInteriorSettings.GetSerializedSettings();
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_interiors"), new GUIContent("Interiors"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultRoomKit"), new GUIContent("Default Room Kit"));
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultGround"), new GUIContent("Default Ground"));
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultWall"), new GUIContent("Default Wall"));
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultDoorWall"), new GUIContent("Default Door Wall"));
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_defaultCeiling"), new GUIContent("Default Ceiling"));
-                    
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_sampleDimension"), new GUIContent("Sample Dimension"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_roomSizeOffset"), new GUIContent("Offset"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_minSamplesPerRoom"), new GUIContent("MinSamplesPerRoom"));

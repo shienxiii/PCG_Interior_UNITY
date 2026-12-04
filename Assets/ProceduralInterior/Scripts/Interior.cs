@@ -207,6 +207,8 @@ namespace ProceduralInterior
             [ContextMenu("Debug Gen")]
             public void DebugGenerate()
             {
+                InteriorObjectPool.Clear();
+                
                 Stopwatch stopwatch = new Stopwatch();
 
                 stopwatch.Start();

@@ -1,6 +1,14 @@
 using System;
 using UnityEngine;
 
+[System.Flags]
+public enum ScaleFlags : byte
+{
+    X,
+    Y,
+    Z
+}
+
 [Serializable]
 public struct StructurePrefab
 {
@@ -14,14 +22,14 @@ public struct StructurePrefab
 [Serializable]
 public struct RoomKit
 {
-    [SerializeField] private Structure _floor;
-    [SerializeField] private Structure _wall;
-    [SerializeField] private Structure _doorWall;
-    [SerializeField] private Structure _ceiling;
+    [SerializeField] private StructurePrefab _floor;
+    [SerializeField] private StructurePrefab _wall;
+    [SerializeField] private StructurePrefab _doorWall;
+    [SerializeField] private StructurePrefab _ceiling;
 
-    public Structure Floor => _floor;
-    public Structure Wall => _wall;
-    public Structure DoorWall => _doorWall;
-    public Structure Ceiling => _ceiling;
+    public StructurePrefab Floor => _floor;
+    public StructurePrefab Wall => _wall;
+    public StructurePrefab DoorWall => _doorWall;
+    public StructurePrefab Ceiling => _ceiling;
 
 }
