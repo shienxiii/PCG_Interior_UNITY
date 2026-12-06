@@ -257,9 +257,16 @@ namespace ProceduralInterior.FunctionLib
 
         public static void SamplePathAndDoor(Interior interior, List<Border> borders, RoomBorders[] roomBorders)
         {
-            if (!interior || borders == null || roomBorders == null) return;
+            ProceduralInteriorSettings settings = ProceduralInteriorSettings.TryGetSettings();
+            if (!interior || !settings || borders == null || roomBorders == null) return;
 
             Sample[,] grid = interior.Grid;
+            int doorSize = settings.DoorSize;
+
+            for (int i = 0; i < roomBorders.Length; i++)
+            {
+                FilterRoomConnection(grid, borders, doorSize, i, roomBorders[i], out List<int> removedNeighbours);
+            }
             
             for(int i = 0; i < roomBorders.Length; i++)
             {
@@ -302,6 +309,98 @@ namespace ProceduralInterior.FunctionLib
                     interior.Rooms[roomB.Key].AddNeighbour(roomA.Key, roomB.Value);
                 }
             }
+        }
+
+        /// <summary>
+        /// Filter out connection from a RoomBorder if there is no continuous borders that match the required doorSize
+        /// </summary>
+        /// <param name="grid"></param>
+        /// <param name="bordersList"></param>
+        /// <param name="targetSize"></param>
+        /// /// <param name="currentRoom"></param>
+        /// <param name="roomBorder"></param>
+        /// <param name="removedNeighbours"></param>
+        private static void FilterRoomConnection(Sample[,] grid, List<Border> bordersList, int targetSize, int currentRoom, RoomBorders roomBorder, out List<int> removedNeighbours)
+        {
+            // Go through each neighbour to determine which one doesnt have any continuous border of doorSize 
+            removedNeighbours = new();
+
+            List<int> neighbours = roomBorder.Neighbours.Keys.ToList();
+            foreach (int neighbour in neighbours)
+            {
+                // borders separating currentRoom and neighbour
+                List<int> borders = roomBorder.Neighbours[neighbour];
+                
+                // the number of borders against doorSize
+                if (borders.Count < targetSize)
+                {
+                    roomBorder.Neighbours.Remove(neighbour);
+                    removedNeighbours.Add(neighbour);
+                    continue;
+                }
+
+                if (!HasMinContinuousBorderOfSize(grid, bordersList, currentRoom, borders, targetSize))
+                    roomBorder.Neighbours.Remove(neighbour);
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="grid">grid of interior being parsed</param>
+        /// <param name="bordersList">complete list of borders for the Interior being parsed</param>
+        /// <param name="roomIndex">index of the room being parsed</param>
+        /// <param name="borders">index of borders separating roomIndex from the other room</param>
+        /// <param name="targetSize">minimum required continuous border count</param>
+        private static bool HasMinContinuousBorderOfSize(Sample[,] grid, List<Border> bordersList, int roomIndex,
+                                                        List<int> borders, int targetSize)
+        {
+            // null checks should already been done by calling functions
+            // We know borders are already a part of room of roomIndex at this stage
+            
+            int remaining = targetSize;
+
+            foreach (int b in borders)
+            {
+                Debug.Log($"{b} | {bordersList.Count}");
+                Border border = bordersList[b];
+                Vector2Int startPoint = border.RoomA.Key == roomIndex ? border.RoomA.Value : border.RoomB.Value;
+                int d = 0; // index for directions
+
+                Vector2Int[] dirs = { border.Direction, border.Direction * -1 };
+
+                // this is the point we're parsing
+                Vector2Int next = startPoint;
+                Vector2Int dir = border.Direction;
+                while (remaining > 0 && GridParser.IsValidPoint(grid, next))
+                {
+                    Sample sample = grid[next.x, next.y];
+                    if (sample.RoomIndex != roomIndex || !sample.IsFlagSet(SampleFlags.WALL))
+                        break;
+
+                    next += dir;
+                    remaining--;
+                }
+
+                if (remaining == 0)
+                    return true;
+                
+                // extend to opposite direction
+                dir = border.Direction * -1;
+                next = startPoint + dir;
+                
+                while (remaining > 0 && GridParser.IsValidPoint(grid, next))
+                {
+                    Sample sample = grid[next.x, next.y];
+                    if (sample.RoomIndex != roomIndex || !sample.IsFlagSet(SampleFlags.WALL))
+                        break;
+
+                    next += dir;
+                    remaining--;
+                }
+            }
+
+            return remaining == 0;
         }
 
     }

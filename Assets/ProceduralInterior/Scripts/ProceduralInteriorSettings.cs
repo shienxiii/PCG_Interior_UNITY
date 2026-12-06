@@ -20,8 +20,9 @@ namespace ProceduralInterior
         [SerializeField] private Vector2 _sampleDimension = new Vector2(2.0f, 3.0f);
         [SerializeField] private int _roomSizeOffset = 5;
         [SerializeField] private int _minSamplesPerRoom = 4;
+        [SerializeField, Tooltip("Number of samples required for a single door wall")] private int _doorSize = 1;
         [SerializeField] private bool _offsetWallEndPoints = true;
-        [SerializeField] private float _offsetLength = 0.075f;
+        [SerializeField] private float _wallThickness = 0.075f;
 
         public List<InteriorSettings> Interior => _interiors;
         public RoomKit DefaultRoomKit => _defaultRoomKit;
@@ -29,8 +30,9 @@ namespace ProceduralInterior
         public Vector2 SampleDimension => _sampleDimension;
         public int RoomSizeOffset => _roomSizeOffset;
         public int MinSamplesPerRoom => _minSamplesPerRoom;
+        public int DoorSize => _doorSize;
         public bool OffsetWallEndPoints => _offsetWallEndPoints;
-        public float OffsetLength => _offsetLength;
+        public float WallThickness => _wallThickness;
 
         #region ProjectSettings
         private const string _subDir = "Settings/";
@@ -99,8 +101,9 @@ namespace ProceduralInterior
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_sampleDimension"), new GUIContent("Sample Dimension"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_roomSizeOffset"), new GUIContent("Offset"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_minSamplesPerRoom"), new GUIContent("MinSamplesPerRoom"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_doorSize"), new GUIContent("Door Size"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("_offsetWallEndPoints"), new GUIContent("Offset Wall End Points"));
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_offsetLength"), new GUIContent("Offset Length"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("_wallThickness"), new GUIContent("Wall Thickness"));
                     serializedObject.ApplyModifiedProperties();
                 },
                 keywords = new System.Collections.Generic.HashSet<string>(new[] { "Number" })

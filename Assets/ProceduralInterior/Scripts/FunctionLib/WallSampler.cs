@@ -73,7 +73,7 @@ namespace ProceduralInterior.FunctionLib
             if (inWallGroup == null || inWallGroup.Walls == null || inRoom == null) return;
 
             // Sort the walls so they're in ascending order based on their direction
-            if (inWallGroup.Direction == Vector3.right)
+            if (inWallGroup.Direction == Vector2Int.right)
                 inWallGroup.Walls.Sort((a, b) => (a.A.x.CompareTo(b.A.x)));
             else
                 inWallGroup.Walls.Sort((a, b) => (a.B.z.CompareTo(b.B.z)));
@@ -143,8 +143,8 @@ namespace ProceduralInterior.FunctionLib
                 // only offset convex wall
                 if (Vector3.Cross(current.Normal, next.Normal).y > 0) continue;
                 
-                current.OffsetEnd(next.Normal, settings.OffsetLength);
-                next.OffsetStart(current.Normal, settings.OffsetLength);
+                current.OffsetEnd(next.Normal, settings.WallThickness);
+                next.OffsetStart(current.Normal, settings.WallThickness);
 
                 (walls[u], walls[v]) = (current, next);
             }

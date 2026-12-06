@@ -42,12 +42,12 @@ public class WallGroup
     // Need to store the room index to query the wall sample when checking wall's normal
     private int _roomIndex;
     private List<Vector3Range> _walls;
-    private Vector3 _direction;
+    private Vector2Int _direction;
     private Vector3 _normal;
     private float _linearity;
 
     public List<Vector3Range> Walls => _walls;
-    public Vector3 Direction => _direction;
+    public Vector2Int Direction => _direction;
     public Vector3 Normal => _normal;
 
     public WallGroup(Border inBorder, int inRoomIndex)
@@ -60,7 +60,7 @@ public class WallGroup
 
         _walls = new() { firstWall };
 
-        _linearity = _direction == Vector3.right
+        _linearity = _direction == Vector2Int.right
             ? firstWall.A.z
             : firstWall.A.x;
     }
@@ -74,7 +74,7 @@ public class WallGroup
 
         if (Vector3.Dot(normal, _normal) < 0.9999f) return false;
 
-        float linearity = _direction == Vector3.right
+        float linearity = _direction == Vector2Int.right
             ? sample.Start.z
             : sample.Start.x;
 

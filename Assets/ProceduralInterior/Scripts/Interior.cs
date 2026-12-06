@@ -24,7 +24,6 @@ namespace ProceduralInterior
         private Vector3Range _span;
         private Sample[,] _grid;
         private List<Room> _rooms               = new List<Room>();
-        private List<Border> _borders           = new List<Border>();
         private System.Random _samplingRandom   = null;
         private System.Random _furnishingRandom = null;
 
@@ -34,7 +33,6 @@ namespace ProceduralInterior
         public SplineContainer Areas          => _areas;
         public Sample[,] Grid                 => _grid;
         public List<Room> Rooms               => _rooms;
-        public List<Border> Borders           => _borders;
         public System.Random SamplingRandom   => _samplingRandom;
         public System.Random FurnishingRandom => _furnishingRandom;
 
@@ -199,7 +197,6 @@ namespace ProceduralInterior
                 room.ClearStructures();
             
             _rooms.Clear();
-            _borders.Clear();
         }
         
         #region editor_only_code

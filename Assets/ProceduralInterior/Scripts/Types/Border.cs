@@ -14,7 +14,7 @@ namespace ProceduralInterior.Types
         public KeyValuePair<int, Vector2Int> RoomA;
         public KeyValuePair<int, Vector2Int> RoomB;
         private Vector3Range _endPoints;
-        private Vector3 _direction;
+        private Vector2Int _direction;
         // Flag for if this border is a door
         public bool IsDoor;
 
@@ -26,7 +26,7 @@ namespace ProceduralInterior.Types
 
         // Direction of wall stretch, for the sake of simplicy,
         // direction will always be either (1,0,0) or (0,0,1)
-        public Vector3 Direction => _direction;
+        public Vector2Int Direction => _direction;
 
         public Border(KeyValuePair<int, Vector2Int> inRoomA,
                         KeyValuePair<int, Vector2Int> inRoomB,
@@ -44,8 +44,8 @@ namespace ProceduralInterior.Types
             RoomB = inRoomB;
             
             // direction will always be either (1,0,0) or (0,0,1)
-            _direction = _endPoints.B - _endPoints.A;
-            _direction.Normalize();
+            Vector3 dir = _endPoints.B - _endPoints.A;
+            _direction = new Vector2Int((int)(dir.x + 0.1f), (int)(dir.z + 0.1f));
 
             IsDoor = false;
         }

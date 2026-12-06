@@ -47,5 +47,6 @@ MonoBehaviour:
   _sampleDimension: {x: 1.5, y: 3}
   _roomSizeOffset: 5
   _minSamplesPerRoom: 4
+  _doorSize: 2
   _offsetWallEndPoints: 1
-  _offsetLength: 0.075
+  _wallThickness: 0.075
