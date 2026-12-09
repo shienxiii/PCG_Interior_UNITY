@@ -50,6 +50,19 @@ namespace ProceduralInterior.Types
             IsDoor = false;
         }
 
+        public bool CanMergeForDoor(in Border inBorder)
+        {
+            bool roomMatch = (inBorder.RoomA.Key == RoomA.Key && inBorder.RoomB.Key == RoomB.Key) ||
+                             (inBorder.RoomA.Key == RoomB.Key && inBorder.RoomB.Key == RoomA.Key);
+            bool directionMatch = _direction == inBorder.Direction;
+            bool canMergeEndPoints = Start == inBorder.Start ||
+                                     Start == inBorder.End ||
+                                     End == inBorder.Start ||
+                                     End == inBorder.End;
+
+            return roomMatch && directionMatch && canMergeEndPoints;
+        }
+        
         public bool Equals(Border inWall)
         {
             return this == inWall;
