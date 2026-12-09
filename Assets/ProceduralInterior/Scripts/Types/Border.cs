@@ -36,8 +36,13 @@ namespace ProceduralInterior.Types
             
             // if _endPoints.A(treated as start in Border) is bigger than _endPoints.B(treated as end in Border),
             // swap their position
-            if (_endPoints.A.x > _endPoints.B.x && !Mathf.Approximately(_endPoints.A.x, _endPoints.B.x) ||
-                _endPoints.A.y > _endPoints.B.y && !Mathf.Approximately(_endPoints.A.y, _endPoints.B.y))
+            bool shouldSwap =
+                (_endPoints.A.x > _endPoints.B.x &&
+                 !Mathf.Approximately(_endPoints.A.x, _endPoints.B.x)) ||
+                (Mathf.Approximately(_endPoints.A.x, _endPoints.B.x) &&
+                 _endPoints.A.z > _endPoints.B.z);
+
+            if (shouldSwap)
                 (_endPoints.A, _endPoints.B) = (_endPoints.B, _endPoints.A);
 
             RoomA = inRoomA;
@@ -45,7 +50,9 @@ namespace ProceduralInterior.Types
             
             // direction will always be either (1,0,0) or (0,0,1)
             Vector3 dir = _endPoints.B - _endPoints.A;
-            _direction = new Vector2Int((int)(dir.x + 0.1f), (int)(dir.z + 0.1f));
+            _direction = Mathf.Abs(dir.x) > Mathf.Abs(dir.z)
+                ? new Vector2Int(1, 0)
+                : new Vector2Int(0, 1);
 
             IsDoor = false;
         }
@@ -55,12 +62,17 @@ namespace ProceduralInterior.Types
             bool roomMatch = (inBorder.RoomA.Key == RoomA.Key && inBorder.RoomB.Key == RoomB.Key) ||
                              (inBorder.RoomA.Key == RoomB.Key && inBorder.RoomB.Key == RoomA.Key);
             bool directionMatch = _direction == inBorder.Direction;
-            bool canMergeEndPoints = Start == inBorder.Start ||
-                                     Start == inBorder.End ||
-                                     End == inBorder.Start ||
-                                     End == inBorder.End;
+            bool canMergeEndPoints = CanMergeEndPoints(inBorder);
 
             return roomMatch && directionMatch && canMergeEndPoints;
+        }
+
+        public bool CanMergeEndPoints(in Border inBorder)
+        {
+            return CustomVectorMath.EqualWithTolerance(Start, inBorder.Start) ||
+                   CustomVectorMath.EqualWithTolerance(Start, inBorder.End) ||
+                   CustomVectorMath.EqualWithTolerance(End, inBorder.Start) ||
+                   CustomVectorMath.EqualWithTolerance(End, inBorder.End);
         }
         
         public bool Equals(Border inWall)

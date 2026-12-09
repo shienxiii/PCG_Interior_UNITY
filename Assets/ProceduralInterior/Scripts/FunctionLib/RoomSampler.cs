@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ProceduralInterior.Types;
 using System.Linq;
+using NUnit.Framework;
 using UnityEngine;
 
 namespace ProceduralInterior.FunctionLib
@@ -347,40 +348,35 @@ namespace ProceduralInterior.FunctionLib
             }
         }
 
-        private static bool GetContinuousBorderOfSize(Sample[,] grid, List<Border> bordersList, List<int> inRoomBorders, out List<int> outBorders, int roomA, int roomB, int targetSize, System.Random random)
+        private static bool GetContinuousBorderOfSize(Sample[,] grid, List<Border> bordersList, List<int> separatingBorders, out List<int> outBorders, int roomA, int roomB, int targetSize, System.Random random)
         {
+            List<int> remainingBorders = separatingBorders.ToList();
             outBorders = new();
-            List<int> roomBorders = inRoomBorders.ToList(); // we want to reduce the possible borders as we go
-            HashSet<int> parsed = new();
-            
-            while (outBorders.Count < targetSize && roomBorders.Count > 0)
-            {
-                int start = SamplerHelperFunctions.GetRandomElement(roomBorders, random, true);
 
-                List<int> borderCandidates = new();
+            while (outBorders.Count < targetSize && remainingBorders.Count > 0)
+            {
                 outBorders.Clear();
-                parsed.Clear();
-                borderCandidates.Add(start);
-                parsed.Add(start);
+                int startIndex = SamplerHelperFunctions.GetRandomElement(remainingBorders, random, true);
+                
+                List<int> candidates = new() { startIndex };
+                HashSet<int> tested = new(){ startIndex };
 
                 do
                 {
-                    // pick a border
-                    int i = SamplerHelperFunctions.GetRandomElement(borderCandidates, random, true);
-                    outBorders.Add(i);
-                    Border current = bordersList[i];
+                    int addIndex = SamplerHelperFunctions.GetRandomElement(candidates, random, true);
+                    Border add = bordersList[addIndex];
+                    outBorders.Add(addIndex);
 
-                    // there should never be more than 2 border candidates at a time
-                    for (int rbIndex = roomBorders.Count - 1; rbIndex >= 0; rbIndex--)
+                    for (int i = remainingBorders.Count - 1; i >= 0; i--)
                     {
-                        int border = roomBorders[rbIndex];
-                        if (!parsed.Add(border) || !bordersList[border].CanMergeForDoor(current)) continue;
-                            
-                        borderCandidates.Add(border);
-                        roomBorders.RemoveAt(rbIndex);
+                        int index = remainingBorders[i];
+                        if(!bordersList[index].CanMergeForDoor(add) || !tested.Add(index) ) continue;
+
+                        candidates.Add(index);
+                        remainingBorders.RemoveAt(i);
                     }
 
-                } while (borderCandidates.Count > 0 && outBorders.Count < targetSize);
+                } while (candidates.Count > 0 && outBorders.Count < targetSize);
             }
 
             return outBorders.Count == targetSize;
@@ -392,58 +388,67 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="grid">grid of interior being parsed</param>
         /// <param name="bordersList">complete list of borders for the Interior being parsed</param>
         /// <param name="roomIndex">index of the room being parsed</param>
-        /// <param name="borders">index of borders separating roomIndex from the other room</param>
+        /// <param name="separatingBorders">index of borders separating roomIndex from the other room</param>
         /// <param name="targetSize">minimum required continuous border count</param>
-        private static bool HasMinContinuousBorderOfSize(Sample[,] grid, List<Border> bordersList, int roomIndex,
-                                                        List<int> borders, int targetSize)
+        private static bool HasMinContinuousBorderOfSize(
+            Sample[,] grid, 
+            List<Border> bordersList, 
+            int roomIndex,
+            List<int> separatingBorders, 
+            int targetSize)
         {
-            // null checks should already been done by calling functions
-            // We know borders are already a part of room of roomIndex at this stage
-            
-            int remaining = targetSize;
-
-            foreach (int b in borders)
+            if (separatingBorders.Count < targetSize)
+                return false;
+        
+            // Optional: Track visited points so we don't re-walk the same wall segment multiple times
+            HashSet<Vector2Int> visited = new();
+        
+            foreach (int b in separatingBorders)
             {
-                Debug.Log($"{b} | {bordersList.Count}");
                 Border border = bordersList[b];
                 Vector2Int startPoint = border.RoomA.Key == roomIndex ? border.RoomA.Value : border.RoomB.Value;
-                int d = 0; // index for directions
-
-                Vector2Int[] dirs = { border.Direction, border.Direction * -1 };
-
-                // this is the point we're parsing
-                Vector2Int next = startPoint;
+        
+                if (!visited.Add(startPoint))
+                    continue;
+        
+                // Reset count for each candidate border segment
+                int count = 0;
+        
+                // Walk forward (including startPoint)
                 Vector2Int dir = border.Direction;
-                while (remaining > 0 && GridParser.IsValidPoint(grid, next))
+                Vector2Int next = startPoint;
+                while (count < targetSize && GridParser.IsValidPoint(grid, next))
                 {
                     Sample sample = grid[next.x, next.y];
                     if (sample.RoomIndex != roomIndex || !sample.IsFlagSet(SampleFlags.WALL))
                         break;
-
+        
+                    visited.Add(next);
+                    count++;
                     next += dir;
-                    remaining--;
                 }
-
-                if (remaining == 0)
-                    return true;
-                
-                // extend to opposite direction
-                dir = border.Direction * -1;
+        
+                // Walk backward from startPoint - dir
+                dir = -border.Direction;
                 next = startPoint + dir;
-                
-                while (remaining > 0 && GridParser.IsValidPoint(grid, next))
+                while (count < targetSize && GridParser.IsValidPoint(grid, next))
                 {
                     Sample sample = grid[next.x, next.y];
                     if (sample.RoomIndex != roomIndex || !sample.IsFlagSet(SampleFlags.WALL))
                         break;
-
+        
+                    visited.Add(next);
+                    count++;
                     next += dir;
-                    remaining--;
                 }
+        
+                if (count >= targetSize)
+                    return true;
             }
-
-            return remaining == 0;
+        
+            return false;
         }
+
 
     }
 }

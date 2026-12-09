@@ -20,15 +20,13 @@ namespace ProceduralInterior
         private List<Wall> _walls                        = new(); // walls making up and facing this room
         private List<Vector2Int> _reserved               = new(); // indexes to samples within this room marked as reserved
         private List<GameObject> _structures             = new(); // GameObjects making up this Room, mainly the walls, floors and ceiling
-        private Dictionary<int, Vector2Int> _neighbours  = new(); // Key: Index of next room | Value: sample position to the door linked to the neighbour
 
         public GridSpan Span                           => _span;
         public List<GridSpan> Spaces                   => _spaces;
         public List<Wall> Walls                        => _walls;
         public List<Vector2Int> Reserved               => _reserved;
-        public Dictionary<int, Vector2Int> _Neighbours => _neighbours;
 
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
             public Color debugColor;
         #endif
 
@@ -46,12 +44,6 @@ namespace ProceduralInterior
             }
 
             _span = new GridSpan(samples);
-        }
-
-        public void AddNeighbour(int neighbourIndex, Vector2Int doorSample)
-        {
-            _neighbours.Add(neighbourIndex, doorSample);
-            _reserved.Add(doorSample);
         }
 
         public void AddReservedSample(Vector2Int inSampleIndex)
