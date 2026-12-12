@@ -2,37 +2,6 @@ using System.Collections.Generic;
 using ProceduralInterior.Types;
 using UnityEngine;
 
-public class RoomBorders
-{
-    /// <summary>
-    /// Borders connected to this room
-    /// </summary>
-    public List<int> Borders = new();
-    
-    /// <summary>
-    /// Dictionary mapping out this RoomBorder's owning room to
-    /// the borders connecting to another room.
-    /// Key: index of the other room
-    /// Value: list of borders indexes connecting these room
-    /// </summary>
-    public Dictionary<int, List<int>> Neighbours = new();
-
-    public void AddBorder(int connectingRoom, int borderIndex)
-    {
-        Borders.Add(borderIndex);
-        
-        if (connectingRoom < 0) return;
-        
-        if (!Neighbours.TryGetValue(connectingRoom, out List<int> neighbourBorders))
-        {
-            neighbourBorders = new List<int>();
-            Neighbours.Add(connectingRoom, neighbourBorders);
-        }
-        
-        neighbourBorders.Add(borderIndex);
-    }
-}
-
 /// <summary>
 ///  Used to store a group of wall samples with matching direction, normal and linearity
 ///  in the context of the stored room index

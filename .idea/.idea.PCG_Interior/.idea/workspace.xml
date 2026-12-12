@@ -19,6 +19,7 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/d44b17e136d09081da1e8fd0e8c83fde60e11818b9f2442d7ed8cb733fae895e/System.Collections.Generic.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Furnishing/FurnishingTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/SpawnJobs.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Types/BorderTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Walls/BorderSampler.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Walls/WallTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.splines@e6e1d5900acc/Runtime/SplineContainer.cs" root0="SKIP_HIGHLIGHTING" />
@@ -45,7 +46,7 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
-  <component name="RunManager" selected="c1f65380-5481-4506-bb38-fcec37d5ad6c">
+  <component name="RunManager">
     <configuration name="UnitTests (batch mode)" type="RunUnityExe" factoryName="Unity Executable">
       <option name="EXE_PATH" value="C:\Program Files\Unity\Hub\Editor\6000.5.1f1\Editor\Unity.exe" />
       <option name="PROGRAM_PARAMETERS" value="-runTests -batchmode -projectPath C:\Users\shien\Desktop\Repo\PCG_Interior -testResults Logs/results.xml -testPlatform EditMode -debugCodeOptimization" />
@@ -109,7 +110,8 @@
       <workItem from="1796207227117" duration="8746000" />
       <workItem from="1796297254999" duration="24609000" />
       <workItem from="1796546950475" duration="34846000" />
-      <workItem from="1796844553213" duration="5604000" />
+      <workItem from="1796844553213" duration="10791000" />
+      <workItem from="1797038617489" duration="957000" />
     </task>
     <servers />
   </component>

@@ -82,11 +82,21 @@ public static class BorderSampler
         {
             Vector2Int pos = from.Value;
             grid[pos.x, pos.y].AddFlag(SampleFlags.WALL);
-            rooms[from.Key].AddBorder(to.Key, borderIndex);
+            rooms[from.Key].AddBorder(to.Key, borderIndex, newBorder);
         }
             
         // add reference to the sample in the rooms
         if (indexA >= 0) SetBorder(roomA, roomB);
         if (indexB >= 0) SetBorder(roomB, roomA);
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="bordersList"></param>
+    /// <param name="roomBorders"></param>
+    public static void SortRoomBorder(List<Border> bordersList, List<int> roomBorders)
+    {
+        
     }
 }
