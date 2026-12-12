@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ProceduralInterior.Types;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ public class BorderGroup
     public List<int> Borders => _borders;
     public Vector2Int Direction => _direction;
     public float Linearity => _linearity;
+    public int Count => _borders.Count;
 
     public BorderGroup(Border borderSample, int borderIndex)
     {
@@ -90,5 +92,29 @@ public class RoomBorders
         
         if(!addSuccess)
             groups.Add( new BorderGroup(borderSample, borderIndex) );
+    }
+
+    public void FilterNeighboursByBorderSize(int targetSize, out List<int> outRemovedNeighbours)
+    {
+        outRemovedNeighbours = new();
+
+        List<int> neighbourIndexes = Neighbours.Keys.ToList();
+
+        foreach (int index in neighbourIndexes)
+        {
+            List<BorderGroup> group = Neighbours[index];
+
+            for (int i = group.Count - 1; i >= 0; i--)
+            {
+                if (group[i].Count < targetSize)
+                    group.RemoveAt(i);
+            }
+
+            if (group.Count == 0)
+            {
+                Neighbours.Remove(index);
+                outRemovedNeighbours.Add(index);
+            }
+        }
     }
 }

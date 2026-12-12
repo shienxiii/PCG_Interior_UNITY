@@ -256,23 +256,24 @@ namespace ProceduralInterior.FunctionLib
             return false;
         }
 
-        public static void SamplePathAndDoor(Interior interior, List<Border> bordersList, RoomBorders[] roomBorders)
+        public static void SamplePathAndDoor(Interior interior, List<Border> bordersList, RoomBorders[] inRoomBorders)
         {
             ProceduralInteriorSettings settings = ProceduralInteriorSettings.TryGetSettings();
-            if (!interior || !settings || bordersList == null || roomBorders == null) return;
+            if (!interior || !settings || bordersList == null || inRoomBorders == null) return;
 
             Sample[,] grid = interior.Grid;
             int doorSize = settings.DoorSize;
+
+            FilterRoomConnectionForDoorSize(bordersList, inRoomBorders, doorSize);
             
-            
-            for(int i = 0; i < roomBorders.Length; i++)
+            for(int i = 0; i < inRoomBorders.Length; i++)
             {
                 // filter out room connections
                 // remove connection that are doomed to not be possible with the target door size
                 /*if(doorSize > 1)
                     FilterRoomConnection(grid, bordersList, doorSize, i, roomBorders);*/
                 
-                RoomBorders current = roomBorders[i];
+                RoomBorders current = inRoomBorders[i];
 
                 int[] neighbours = current.Neighbours.Keys.ToArray();
 
@@ -281,9 +282,9 @@ namespace ProceduralInterior.FunctionLib
                     // ignore all previously evaluated neighbour to prevent doubling
                     if (n < i) continue;
 
-                    RoomBorders next = roomBorders[n];
+                    RoomBorders next = inRoomBorders[n];
                     
-                    bool canBreakPath = CanBreakDirectPath(roomBorders, i, n);
+                    bool canBreakPath = CanBreakDirectPath(inRoomBorders, i, n);
                     bool keepPath = (interior.SamplingRandom.Next(4)) == 0; // keep path 25% of the time if can break
                     
                     if (canBreakPath && !keepPath)
@@ -312,6 +313,18 @@ namespace ProceduralInterior.FunctionLib
             }
         }
 
+        private static void FilterRoomConnectionForDoorSize(List<Border> bordersList, RoomBorders[] inRoomBorders, int doorSize)
+        {
+            for (int i = 0; i < inRoomBorders.Length; i++)
+            {
+                RoomBorders current = inRoomBorders[i];
+
+                current.FilterNeighboursByBorderSize(doorSize, out List<int> removed);
+
+                foreach (int remove in removed)
+                    inRoomBorders[remove].Neighbours.Remove(i);
+            }
+        }
 
     }
 }
