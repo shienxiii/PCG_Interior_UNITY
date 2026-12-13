@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
@@ -46,10 +47,9 @@ namespace ProceduralInterior
                 return;
             }
 
-            _instance = this;
-            _settings = ProceduralInteriorSettings.TryGetSettings();
-            ReSeed();
+            _instance = this; ;
             CacheInteriorSettingsIndex();
+            ReSeed();
         }
 
         [ContextMenu("Spawn Level")]
@@ -81,16 +81,17 @@ namespace ProceduralInterior
         {
             if (interior == null || _random == null || !Settings) return;
             
+            Debug.Log("Sampling Interior");
+            List<Vector2Int> validSamples = interior.InitializeGrid(Settings);
+            if (validSamples == null) return;
+            
             // seed the interior here
             interior.SeedInterior(_random.Next(), _random.Next());
             
-            List<Vector2Int> validSamples = interior.InitializeGrid(Settings);
-            
-            if (validSamples == null) return;
-            
             // With the grid sampled, now we want to sample for rooms
-            RoomSampler.GenerateRooms(interior, validSamples);
+            RoomSampler.GenerateRooms(interior, validSamples.ToList());
             BorderSampler.SampleBorders(interior, out List<Border> borders, out RoomBorders[] roomBorders);
+            //BorderSampler.FilterRoomConnectionForDoorSize(borders, roomBorders, Settings.DoorSize);
             RoomSampler.SamplePathAndDoor(interior, borders, roomBorders);
             WallSampler.GenerateWallForInterior(interior, borders, roomBorders);
         }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ProceduralInterior.Types;
 using System.Linq;
-using NUnit.Framework;
 using UnityEngine;
 
 namespace ProceduralInterior.FunctionLib
@@ -221,50 +220,18 @@ namespace ProceduralInterior.FunctionLib
             return newIndex;
         }
 
-        private static bool CanBreakDirectPath(RoomBorders[] rooms, int roomA, int roomB)
-        {
-            if (rooms == null || rooms.Length == 0 || roomA < 0 || roomB < 0 ||
-                roomA >= rooms.Length || roomB >= rooms.Length) return false;
-
-            HashSet<int> visited = new HashSet<int>();
-            Queue<int> queue = new Queue<int>();
-
-            visited.Add(roomA);
-            queue.Enqueue(roomA);
-
-            while (queue.Count > 0)
-            {
-                int roomIndex = queue.Dequeue();
-                RoomBorders room = rooms[roomIndex];
-
-                foreach (KeyValuePair<int, List<BorderGroup>> n in room.Neighbours)
-                {
-                    // ignore direct connection between roomA and roomB
-                    if (roomIndex == roomA && n.Key == roomB) continue;
-
-                    // otherwise add unvisited room to the queue
-                    if (visited.Add(n.Key))
-                    {
-                        // if we reached roomB, then prematurely end this and return true
-                        if (n.Key == roomB) return true;
-
-                        queue.Enqueue(n.Key);
-                    }
-                }
-            }
-
-            return false;
-        }
-
         public static void SamplePathAndDoor(Interior interior, List<Border> bordersList, RoomBorders[] inRoomBorders)
         {
-            ProceduralInteriorSettings settings = ProceduralInteriorSettings.TryGetSettings();
+            ProceduralInteriorSettings settings = InteriorManager.Settings;
             if (!interior || !settings || bordersList == null || inRoomBorders == null) return;
 
             Sample[,] grid = interior.Grid;
             int doorSize = settings.DoorSize;
-
-            FilterRoomConnectionForDoorSize(bordersList, inRoomBorders, doorSize);
+            
+            if (!RoomParser.AllRoomsReachable(inRoomBorders))
+            {
+                Debug.Log("some rooms unreachable");
+            }
             
             for(int i = 0; i < inRoomBorders.Length; i++)
             {
@@ -284,7 +251,7 @@ namespace ProceduralInterior.FunctionLib
 
                     RoomBorders next = inRoomBorders[n];
                     
-                    bool canBreakPath = CanBreakDirectPath(inRoomBorders, i, n);
+                    bool canBreakPath = RoomParser.CanBreakDirectPath(inRoomBorders, i, n);
                     bool keepPath = (interior.SamplingRandom.Next(4)) == 0; // keep path 25% of the time if can break
                     
                     if (canBreakPath && !keepPath)
@@ -312,19 +279,6 @@ namespace ProceduralInterior.FunctionLib
                 }
             }
         }
-
-        private static void FilterRoomConnectionForDoorSize(List<Border> bordersList, RoomBorders[] inRoomBorders, int doorSize)
-        {
-            for (int i = 0; i < inRoomBorders.Length; i++)
-            {
-                RoomBorders current = inRoomBorders[i];
-
-                current.FilterNeighboursByBorderSize(doorSize, out List<int> removed);
-
-                foreach (int remove in removed)
-                    inRoomBorders[remove].Neighbours.Remove(i);
-            }
-        }
-
+        
     }
 }

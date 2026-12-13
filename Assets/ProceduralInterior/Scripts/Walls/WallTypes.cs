@@ -47,7 +47,7 @@ public class WallGroup
             ? sample.Start.z
             : sample.Start.x;
 
-        return Mathf.Approximately(_linearity, linearity);
+        return MathLib.FloatEqual(_linearity, linearity);
     }
 
     public bool TryAdd(Border sample)

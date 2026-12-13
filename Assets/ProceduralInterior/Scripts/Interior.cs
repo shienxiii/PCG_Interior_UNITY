@@ -60,14 +60,13 @@ namespace ProceduralInterior
         public List<Vector2Int> InitializeGrid(ProceduralInteriorSettings inSettings)
         {
             // make sure we received the settings and randoms are set 
-            if (!inSettings || _samplingRandom == null) return null;
+            if (!inSettings) return null;
             
             // Clear everything in case we're reusing this Interior
             Clear();
             
             ParseSpline(inSettings, out List<Vector2> edges, out Vector2Int gridSize);
             ParseGrid(edges, gridSize, out List<Vector2Int> validSamples);
-
             return validSamples;
         }
 
@@ -85,7 +84,8 @@ namespace ProceduralInterior
             if(_areas.Splines == null || _areas.Splines.Count == 0) return;
 
             // pick the spline to sample
-            int splineIndex = _samplingRandom.Next(0, _areas.Splines.Count);
+            //int splineIndex = _samplingRandom.Next(0, _areas.Splines.Count);
+            int splineIndex = 0;
             Spline spline = _areas.Splines[splineIndex];
             
             #if UNITY_EDITOR

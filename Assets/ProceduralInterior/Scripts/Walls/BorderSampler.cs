@@ -7,27 +7,26 @@ using UnityEngine;
 
 public static class BorderSampler
 {
-    public static void SampleBorders(Interior interior, out List<Border> borders, out RoomBorders[] rooms)
+    public static void SampleBorders(Interior interior, out List<Border> borders, out RoomBorders[] outRoomBorders)
     {
         borders = new();
         
         if (!interior || interior.Grid == null || interior.Rooms == null || interior.Rooms.Count == 0)
         {
-            rooms = Array.Empty<RoomBorders>();
+            outRoomBorders = Array.Empty<RoomBorders>();
             return;
         }
         
-        rooms = new RoomBorders[interior.Rooms.Count];
-        for (int i = 0; i < rooms.Length; i++)
-            rooms[i] = new();
+        outRoomBorders = new RoomBorders[interior.Rooms.Count];
+        for (int i = 0; i < outRoomBorders.Length; i++)
+            outRoomBorders[i] = new();
 
 
         Sample[,] grid = interior.Grid;
         // Checks not needed as calling function should have done all the required checks
         int maxX = grid.GetLength(0);
         int maxY = grid.GetLength(1);
-
-        /// The checks done here will ensure no duplicate border
+        
         for (int x = 0; x < maxX; x++)
         {
             for (int y = 0; y < maxY; y++)
@@ -47,19 +46,21 @@ public static class BorderSampler
                 Vector3 br = interior.GridPointToWorldPoint(x + 1, y, false); // bottom right
                 Vector3 tr = interior.GridPointToWorldPoint(x + 1, y + 1, false); //top right
                 
-                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, y), borders, rooms);
-                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x, y + 1), borders, rooms);
+                ParseForBorder(grid, new Vector3Range(br, tr), roomA, new Vector2Int(x + 1, y), borders, outRoomBorders);
+                ParseForBorder(grid, new Vector3Range(tl, tr), roomA, new Vector2Int(x, y + 1), borders, outRoomBorders);
 
                 if (x == 0 || y == 0)
                 {
                     Vector3 bl = interior.GridPointToWorldPoint(x, y, false);
                     
-                    if (x == 0) ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x - 1, y), borders, rooms);
-                    if (y == 0) ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x, y - 1), borders, rooms);
+                    if (x == 0) ParseForBorder(grid, new Vector3Range(bl, tl), roomA, new Vector2Int(x - 1, y), borders, outRoomBorders);
+                    if (y == 0) ParseForBorder(grid, new Vector3Range(bl, br), roomA, new Vector2Int(x, y - 1), borders, outRoomBorders);
                 }
             }
         }
 
+        // Clean up rooms
+        SanitizeRoomBorders(borders, outRoomBorders);
     }
     
     // Test if there is a border between 2 sample points and create the border
@@ -90,13 +91,79 @@ public static class BorderSampler
         if (indexB >= 0) SetBorder(roomB, roomA);
     }
 
+    public static void FilterRoomConnectionForDoorSize(List<Border> bordersList, RoomBorders[] inRoomBorders, int doorSize)
+    {
+        for (int i = 0; i < inRoomBorders.Length; i++)
+        {
+            RoomBorders current = inRoomBorders[i];
+
+            current.FilterNeighboursByBorderSize(doorSize, out List<int> removed);
+
+            foreach (int remove in removed)
+                inRoomBorders[remove].Neighbours.Remove(i);
+        }
+    }
+
+    private static void SanitizeRoomBorders(List<Border> bordersList, RoomBorders[] inRoomBorders)
+    {
+        for(int i = 0; i < inRoomBorders.Length; i++)
+        {
+            RoomBorders room = inRoomBorders[i];
+
+            foreach (var neighbour in room.Neighbours)
+                SortAndSplitBorderGroup(bordersList, neighbour.Value);
+        }
+    }
+    
     /// <summary>
-    /// 
+    /// Go through the border groups and sort it. If the borders aren't continuous, split it
     /// </summary>
     /// <param name="bordersList"></param>
     /// <param name="roomBorders"></param>
-    public static void SortRoomBorder(List<Border> bordersList, List<int> roomBorders)
+    private static void SortAndSplitBorderGroup(List<Border> bordersList, List<BorderGroup> inBorderGroups)
     {
-        
+        Debug.Log("Sort and Split");
+        if (bordersList == null || inBorderGroups == null) return;
+
+        for (int i = inBorderGroups.Count - 1; i >= 0; i--)
+        {
+            BorderGroup borderGroup = inBorderGroups[i];
+            if(borderGroup == null || borderGroup.Count == 0) continue;
+            
+            List<int> borders = borderGroup.Borders;
+            
+            
+            // sort the border 
+            if(borderGroup.Direction == Vector2Int.right)
+                borders.Sort((a, b) => bordersList[a].Start.x.CompareTo(bordersList[b].Start.x));
+            else
+                borders.Sort((a, b) => bordersList[a].Start.z.CompareTo(bordersList[b].Start.z));
+
+            int end = borders[0];
+            List<int> cache = new() { end }; // cache to be consumed when creating new BorderGroup
+            
+            for(int n = 1; n < borders.Count; n++)
+            {
+                int newEnd = borders[n];
+
+                if (!CustomVectorMath.EqualWithTolerance(bordersList[end].End, 
+                        bordersList[newEnd].Start))
+                {
+                    // create new border group with
+                    inBorderGroups.Add(new BorderGroup(cache, borderGroup.Direction, borderGroup.Linearity));
+                    cache = new();
+                }
+
+                cache.Add(newEnd);
+                end = newEnd;
+            }
+
+            if (cache.Count != borders.Count)
+            {
+                // this means a split has happened, the the final border group and remove the current border group
+                inBorderGroups.Add(new BorderGroup(cache, borderGroup.Direction, borderGroup.Linearity));
+                inBorderGroups.RemoveAt(i);
+            }
+        }
     }
 }

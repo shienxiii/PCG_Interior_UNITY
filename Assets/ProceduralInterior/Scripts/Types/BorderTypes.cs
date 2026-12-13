@@ -23,6 +23,13 @@ public class BorderGroup
             ? borderSample.Start.z
             : borderSample.Start.x;
     }
+
+    public BorderGroup(List<int> borders, Vector2Int direction, float linearity)
+    {
+        _borders = borders;
+        _direction = direction;
+        _linearity = linearity;
+    }
     
     private bool CanContain(in Border borderSample)
     {
@@ -33,7 +40,7 @@ public class BorderGroup
             ? borderSample.Start.z
             : borderSample.Start.x;
 
-        return Mathf.Approximately(_linearity, linearity);
+        return MathLib.FloatEqual(_linearity, linearity);
     }
 
     public bool TryAdd(in Border borderSample, int borderIndex)
@@ -102,19 +109,24 @@ public class RoomBorders
 
         foreach (int index in neighbourIndexes)
         {
-            List<BorderGroup> group = Neighbours[index];
+            FilterNeighbourBorders(index, targetSize);
 
-            for (int i = group.Count - 1; i >= 0; i--)
-            {
-                if (group[i].Count < targetSize)
-                    group.RemoveAt(i);
-            }
-
-            if (group.Count == 0)
+            if (Neighbours[index].Count == 0)
             {
                 Neighbours.Remove(index);
                 outRemovedNeighbours.Add(index);
             }
+        }
+    }
+
+    public void FilterNeighbourBorders(int neighbourIndex, int targetSize)
+    {
+        List<BorderGroup> groups = Neighbours[neighbourIndex];
+        
+        for (int i = groups.Count - 1; i >= 0; i--)
+        {
+            if (groups[i].Count < targetSize)
+                groups.RemoveAt(i);
         }
     }
 }
