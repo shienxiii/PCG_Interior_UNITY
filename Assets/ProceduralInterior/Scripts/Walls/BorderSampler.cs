@@ -61,6 +61,13 @@ public static class BorderSampler
 
         // Clean up rooms
         SanitizeRoomBorders(borders, outRoomBorders);
+
+        for (int roomIndex = 0; roomIndex < outRoomBorders.Length; roomIndex++)
+        {
+            RoomBorders room = outRoomBorders[roomIndex];
+            
+            Debug.LogWarning($"{roomIndex} | {room.ToString()}");
+        }
     }
     
     // Test if there is a border between 2 sample points and create the border
@@ -83,7 +90,7 @@ public static class BorderSampler
         {
             Vector2Int pos = from.Value;
             grid[pos.x, pos.y].AddFlag(SampleFlags.WALL);
-            rooms[from.Key].AddBorder(to.Key, borderIndex, newBorder);
+            rooms[from.Key].AddBorder(to.Key, borderIndex, newBorder, from.Key < to.Key);
         }
             
         // add reference to the sample in the rooms

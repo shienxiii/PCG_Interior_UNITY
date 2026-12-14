@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ProceduralInterior.Types;
@@ -72,16 +73,17 @@ public class RoomBorders
     public Dictionary<int, List<BorderGroup>> Neighbours = new();
 
     /// <summary>
-    /// Add the border to the
+    /// Add the border to be part of the room
     /// </summary>
     /// <param name="otherRoom">Index of the room to be connected</param>
     /// <param name="borderIndex">index of the border</param>
     /// <param name="borderSample">The actual border to be added</param>
-    public void AddBorder(int otherRoom, int borderIndex, in Border borderSample)
+    /// <param name="addToNeighbourList">For optimization purpose, should be false if the owning room index is larger than other room index</param>
+    public void AddBorder(int otherRoom, int borderIndex, in Border borderSample, bool addToNeighbourList)
     {
         Borders.Add(borderIndex);
         
-        if (otherRoom < 0) return;
+        if (!addToNeighbourList || otherRoom < 0) return;
 
         if (!Neighbours.ContainsKey(otherRoom))
         {
@@ -128,5 +130,17 @@ public class RoomBorders
             if (groups[i].Count < targetSize)
                 groups.RemoveAt(i);
         }
+    }
+
+    public override string ToString()
+    {
+        string outString = String.Empty;
+
+        foreach (var neighbour in Neighbours)
+        {
+            outString += (string.Format($" [{neighbour.Key}] "));
+        }
+
+        return outString;
     }
 }
