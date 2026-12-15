@@ -14,16 +14,19 @@ public class WallGroup
     private Vector2Int _direction;
     private Vector3 _normal;
     private float _linearity;
+    private bool _doorWall;
 
     public List<Vector3Range> Walls => _walls;
     public Vector2Int Direction => _direction;
     public Vector3 Normal => _normal;
+    public bool DoorWall => _doorWall;
 
     public WallGroup(Border inBorder, int inRoomIndex)
     {
         _roomIndex = inRoomIndex;
         _normal = inBorder.GetWallNormal(_roomIndex);
         _direction = inBorder.Direction;
+        _doorWall = inBorder.IsDoor;
 
         Vector3Range firstWall = inBorder.GetAsVectorRange(); ;
 
@@ -36,7 +39,7 @@ public class WallGroup
 
     private bool CanContain(Border sample)
     {
-        if (sample.Direction != _direction)
+        if (sample.Direction != _direction || _doorWall != sample.IsDoor)
             return false;
 
         Vector3 normal = sample.GetWallNormal(_roomIndex);
