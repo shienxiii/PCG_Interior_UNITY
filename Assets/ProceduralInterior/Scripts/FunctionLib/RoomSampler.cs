@@ -227,44 +227,51 @@ namespace ProceduralInterior.FunctionLib
 
             Sample[,] grid = interior.Grid;
             int doorSize = settings.DoorSize;
+            BorderSampler.FilterRoomConnectionForDoorSize(bordersList, inRoomBorders, doorSize);
             
             if (!RoomParser.AllRoomsReachable(inRoomBorders))
             {
-                Debug.Log("some rooms unreachable");
+                Debug.LogWarning("some rooms unreachable");
             }
             
             for(int i = 0; i < inRoomBorders.Length; i++)
             {
-                // filter out room connections
-                // remove connection that are doomed to not be possible with the target door size
-                /*if(doorSize > 1)
-                    FilterRoomConnection(grid, bordersList, doorSize, i, roomBorders);*/
+                CreateDoorForRoom(grid, bordersList, inRoomBorders, i, doorSize, interior.SamplingRandom);
+            }
+        }
+
+        public static void CreateDoorForRoom(Sample[,] grid, List<Border> bordersList, RoomBorders[] inRoomBorders, int roomIndex, int doorSize, System.Random random)
+        {
+            // most null tests should have been done beforehand
+            
+            RoomBorders current = inRoomBorders[roomIndex];
+
+            int[] neighbours = current.Neighbours.Keys.ToArray();
+            
+            foreach (int n in neighbours)
+            {
+                // ignore all previously evaluated neighbour to prevent doubling
+                if (n < roomIndex) continue;
+
+                bool canBreakPath = RoomParser.CanBreakDirectPath(inRoomBorders, roomIndex, n);
+                bool keepPath = (random.Next(4)) == 0; // keep path 25% of the time if can break
                 
-                RoomBorders current = inRoomBorders[i];
-
-                int[] neighbours = current.Neighbours.Keys.ToArray();
-
-                foreach (int n in neighbours)
+                if (canBreakPath && !keepPath)
                 {
-                    // ignore all previously evaluated neighbour to prevent doubling
-                    if (n < i) continue;
+                    // only remove from current since we already made sure the rooms won't point back to lower indexed rooms
+                    current.Neighbours.Remove(n);
+                    continue;
+                }
 
-                    RoomBorders next = inRoomBorders[n];
-                    
-                    bool canBreakPath = RoomParser.CanBreakDirectPath(inRoomBorders, i, n);
-                    bool keepPath = (interior.SamplingRandom.Next(4)) == 0; // keep path 25% of the time if can break
-                    
-                    if (canBreakPath && !keepPath)
-                    {
-                        current.Neighbours.Remove(n);
-                        next.Neighbours.Remove(i);
-                        continue;
-                    }
+                BorderGroup group = SamplerHelperFunctions.GetRandomElement(current.Neighbours[n], random);
 
-                    BorderGroup group = SamplerHelperFunctions.GetRandomElement(current.Neighbours[n], interior.SamplingRandom);
-                    int borderIndex = SamplerHelperFunctions.GetRandomElement(group.Borders, interior.SamplingRandom);
-                    // TODO: Extend from here to achieve desired amount of samples based on doorSize
+                int maxStart = group.Count - doorSize + 1;
+                int start = random.Next(maxStart);
+                List<int> toDoor = group.Borders.GetRange(start, doorSize);
 
+                Debug.Log(toDoor.Count);
+                foreach (var borderIndex in toDoor)
+                {
                     // flag the selected border for a door
                     Border newDoor = bordersList[borderIndex];
                     newDoor.IsDoor = true;

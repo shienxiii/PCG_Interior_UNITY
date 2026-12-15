@@ -79,11 +79,11 @@ public class RoomBorders
     /// <param name="borderIndex">index of the border</param>
     /// <param name="borderSample">The actual border to be added</param>
     /// <param name="addToNeighbourList">For optimization purpose, should be false if the owning room index is larger than other room index</param>
-    public void AddBorder(int otherRoom, int borderIndex, in Border borderSample, bool addToNeighbourList)
+    public void AddBorder(int otherRoom, int borderIndex, in Border borderSample)
     {
         Borders.Add(borderIndex);
         
-        if (!addToNeighbourList || otherRoom < 0) return;
+        if (otherRoom < 0) return;
 
         if (!Neighbours.ContainsKey(otherRoom))
         {

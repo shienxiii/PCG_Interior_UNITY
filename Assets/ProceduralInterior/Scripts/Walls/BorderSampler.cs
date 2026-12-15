@@ -90,7 +90,7 @@ public static class BorderSampler
         {
             Vector2Int pos = from.Value;
             grid[pos.x, pos.y].AddFlag(SampleFlags.WALL);
-            rooms[from.Key].AddBorder(to.Key, borderIndex, newBorder, from.Key < to.Key);
+            rooms[from.Key].AddBorder(to.Key, borderIndex, newBorder);
         }
             
         // add reference to the sample in the rooms
@@ -100,6 +100,7 @@ public static class BorderSampler
 
     public static void FilterRoomConnectionForDoorSize(List<Border> bordersList, RoomBorders[] inRoomBorders, int doorSize)
     {
+        // TODO: For now assume everything will always work out okay
         for (int i = 0; i < inRoomBorders.Length; i++)
         {
             RoomBorders current = inRoomBorders[i];
