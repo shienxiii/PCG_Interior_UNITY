@@ -18,8 +18,10 @@
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/3ea01e77be99618395f448b16bd7cc2bd4248bd9e5d8474964b2d97f39c5d74/System.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/7d303c2bf72cd4cec95665b89c457d265d2b8ef3ed6da17cd4f85587c2f9de7/System.Linq.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/d44b17e136d09081da1e8fd0e8c83fde60e11818b9f2442d7ed8cb733fae895e/System.Collections.Generic.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Editor/GridRotationDrawer.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/FunctionLib/MathLib.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/FunctionLib/RoomParser.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Furnishing/FurnishingSet.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Furnishing/FurnishingTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/SpawnJobs.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Types/BorderTypes.cs" root0="FORCE_HIGHLIGHTING" />
@@ -116,7 +118,8 @@
       <workItem from="1796844553213" duration="10791000" />
       <workItem from="1797038617489" duration="36052000" />
       <workItem from="1797248058452" duration="4657000" />
-      <workItem from="1797302071388" duration="13498000" />
+      <workItem from="1797302071388" duration="14207000" />
+      <workItem from="1797421140636" duration="15325000" />
     </task>
     <servers />
   </component>

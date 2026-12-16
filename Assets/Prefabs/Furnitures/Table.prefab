@@ -44,16 +44,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 7331885270588697139}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30cd3f0b78d121446bbb648466461c89, type: 3}
+  m_Script: {fileID: 11500000, guid: 43dd595791944e14d8130a0cfa43d11e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnishingBase
   _blockSpan:
     Min: {x: 0, y: 0}
-    Max: {x: 0, y: 0}
+    Max: {x: 1, y: 0}
   _samples:
   - Point: {x: 0, y: 0}
     Flags: 1
-  _drawDebug: 1
+  - Point: {x: 1, y: 0}
+    Flags: 1
+  - Point: {x: 1, y: 0}
+    Flags: 1
+  _drawDebug: 0
 --- !u!1001 &1853093866518354712
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64,7 +68,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.694
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.y
@@ -72,7 +76,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.486
+      value: -0.371
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalRotation.w
@@ -130,7 +134,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 3c26e8307bc0b5444974b0cc0cccf558, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.694
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3c26e8307bc0b5444974b0cc0cccf558, type: 3}
       propertyPath: m_LocalPosition.y
@@ -196,7 +200,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.694
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.y
@@ -204,7 +208,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.45
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e497639635ca13d4a8bf9c7bae6e1571, type: 3}
       propertyPath: m_LocalRotation.w

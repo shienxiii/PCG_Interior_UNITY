@@ -42,7 +42,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4770347190847295104}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30cd3f0b78d121446bbb648466461c89, type: 3}
+  m_Script: {fileID: 11500000, guid: 43dd595791944e14d8130a0cfa43d11e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnishingBase
   _blockSpan:
@@ -50,7 +50,7 @@ MonoBehaviour:
     Max: {x: 0, y: 0}
   _samples:
   - Point: {x: 0, y: 0}
-    Flags: 7
+    Flags: 3
   _drawDebug: 0
 --- !u!1001 &5678902988656623908
 PrefabInstance:
@@ -70,7 +70,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0dfb51333bff4f744bf46e9a2b70ed37, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.468
+      value: -0.228
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0dfb51333bff4f744bf46e9a2b70ed37, type: 3}
       propertyPath: m_LocalRotation.w

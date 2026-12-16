@@ -43,7 +43,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3891549221446514763}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30cd3f0b78d121446bbb648466461c89, type: 3}
+  m_Script: {fileID: 11500000, guid: 43dd595791944e14d8130a0cfa43d11e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnishingBase
   _blockSpan:
@@ -63,7 +63,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.37
+      value: -0.287
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.y
@@ -71,7 +71,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.36
+      value: -0.258
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalRotation.w
@@ -129,7 +129,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.34
+      value: 0.306
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.y
@@ -137,7 +137,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.47
+      value: 0.355
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0de72b4070f9e4549b5ea70cb6412b21, type: 3}
       propertyPath: m_LocalRotation.w

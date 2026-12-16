@@ -9,19 +9,19 @@ using UnityEngine;
 /// </summary>
 public struct FurnishingSpawnJob
 {
-    private FurnishingBase _prefab;
+    private Furnishing _prefab;
     private Vector2Int _spawnPoint;
     private int _rotation;
     private GridSpan _span; // span at _spawnPoint with _rotation applied
     private List<SampleTask> _samples;
 
-    public FurnishingBase Prefab => _prefab;
+    public Furnishing Prefab => _prefab;
     public Vector2Int SpawnPoint => _spawnPoint;
     public int Rotation => _rotation;
     public GridSpan Span => _span;
     public List<SampleTask> Samples => _samples;
 
-    private FurnishingSpawnJob(FurnishingBase prefab, Vector2Int spawnPoint, int rotation, GridSpan span, List<SampleTask> samples)
+    private FurnishingSpawnJob(Furnishing prefab, Vector2Int spawnPoint, int rotation, GridSpan span, List<SampleTask> samples)
     {
         _prefab = prefab;
         _spawnPoint = spawnPoint;
@@ -30,7 +30,7 @@ public struct FurnishingSpawnJob
         _samples = samples;
     }
     
-    public static FurnishingSpawnJob CreateNewJob(FurnishingBase prefab, Vector2Int spaceMin,  FitTransform fit, System.Random random)
+    public static FurnishingSpawnJob CreateNewJob(Furnishing prefab, Vector2Int spaceMin,  FitTransform fit, System.Random random)
     {
         Vector2Int baseOffset = new Vector2Int(random.Next(fit.MaxOffset.x + 1), random.Next(fit.MaxOffset.y + 1));
         Vector2Int spawnPoint = spaceMin + baseOffset + fit.CenterOffset;

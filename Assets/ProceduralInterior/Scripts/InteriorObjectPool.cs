@@ -81,7 +81,7 @@ public class InteriorObjectPool : MonoBehaviour
         Quaternion rot = Quaternion.Euler(0, job.Rotation, 0);
 
         GameObject instance = SpawnGameObject(prefab, pos, rot);
-        FurnishingBase furnishing = instance.GetComponent<FurnishingBase>();
+        Furnishing furnishing = instance.GetComponent<Furnishing>();
     }
 
     public static void SpawnInteriorStructures(Interior interior)

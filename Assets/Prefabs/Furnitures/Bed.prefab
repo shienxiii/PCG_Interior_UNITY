@@ -42,17 +42,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 3404574835915904240}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30cd3f0b78d121446bbb648466461c89, type: 3}
+  m_Script: {fileID: 11500000, guid: 43dd595791944e14d8130a0cfa43d11e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnishingBase
   _blockSpan:
     Min: {x: 0, y: 0}
     Max: {x: 0, y: 1}
   _samples:
-  - Point: {x: 0, y: 0}
-    Flags: 1
   - Point: {x: 0, y: 1}
     Flags: 5
+  - Point: {x: 0, y: 0}
+    Flags: 1
   _drawDebug: 0
 --- !u!1 &7424901092901616752
 GameObject:
@@ -81,7 +81,7 @@ Transform:
   m_GameObject: {fileID: 7424901092901616752}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0.416}
+  m_LocalPosition: {x: 0, y: 0, z: 0.593}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -199,152 +199,152 @@ namespace ProceduralInterior
             _rooms.Clear();
         }
         
-        #region editor_only_code
-        #if UNITY_EDITOR
-            [ContextMenu("Debug Gen")]
-            public void DebugGenerate()
-            {
-                InteriorObjectPool.Clear();
-                
-                Stopwatch stopwatch = new Stopwatch();
-
-                stopwatch.Start();
-
-                // !applySeed means that we want to reseed
-                InteriorManager.SampleInterior(this);
-
-                float sampling = stopwatch.ElapsedMilliseconds;
-                
-                RoomFurnisher.FurnishInterior(this, _debugTheme);
-                float furnished = stopwatch.ElapsedMilliseconds;
-                
-                if(_spawnStructures)
-                    InteriorObjectPool.SpawnInteriorStructures(this);
-                    //InteriorSpawner.SpawnStructures(this);
-                
-                float structure = stopwatch.ElapsedMilliseconds;
-                
-                if(_spawnFurnishing)
-                    InteriorObjectPool.RunSpawnJob();
-
-                float deco = stopwatch.ElapsedMilliseconds;
-
-                stopwatch.Stop();
-
-                Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Furnishing sampling completed in {furnished - sampling} | Structures spawned in {structure - furnished} ms | Furnishing spawned in {deco - structure}");
-            }
+#region editor_only_code
+    #if UNITY_EDITOR
+        [ContextMenu("Debug Gen")]
+        public void DebugGenerate()
+        {
+            InteriorObjectPool.Clear();
             
-            private void OnDrawGizmos()
+            Stopwatch stopwatch = new Stopwatch();
+
+            stopwatch.Start();
+
+            // !applySeed means that we want to reseed
+            InteriorManager.SampleInterior(this);
+
+            float sampling = stopwatch.ElapsedMilliseconds;
+            
+            RoomFurnisher.FurnishInterior(this, _debugTheme);
+            float furnished = stopwatch.ElapsedMilliseconds;
+            
+            if(_spawnStructures)
+                InteriorObjectPool.SpawnInteriorStructures(this);
+                //InteriorSpawner.SpawnStructures(this);
+            
+            float structure = stopwatch.ElapsedMilliseconds;
+            
+            if(_spawnFurnishing)
+                InteriorObjectPool.RunSpawnJob();
+
+            float deco = stopwatch.ElapsedMilliseconds;
+
+            stopwatch.Stop();
+
+            Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Furnishing sampling completed in {furnished - sampling} | Structures spawned in {structure - furnished} ms | Furnishing spawned in {deco - structure}");
+        }
+        
+        private void OnDrawGizmos()
+        {
+            if (_areas == null) return;
+
+            ProceduralInteriorSettings settings = InteriorManager.Settings;
+
+            if (!settings || (_grid?.Length ?? 0) == 0 ||
+                _areas.Splines.Count == 0 || _splineToDebug < 0 ||
+                _splineToDebug >= _areas.Splines.Count) return;
+            
+            if(_drawSamples)
+                DrawSamples(settings);
+
+            if(_drawFloor || _drawWall || _drawReserved)
+                DrawRoomDebug(settings);
+        }
+
+        private void DrawSamples(ProceduralInteriorSettings settings)
+        {
+            if (!settings) return;
+            
+            Vector3 size = new Vector3(settings.SampleDimension.x - 0.1f, 0.0f, settings.SampleDimension.x - 0.1f);
+            
+            int maxX = _grid.GetLength(0);
+            int maxY = _grid.GetLength(1);
+
+            for (int x = 0; x < maxX; x++)
             {
-                if (_areas == null) return;
-
-                ProceduralInteriorSettings settings = InteriorManager.Settings;
-
-                if (!settings || (_grid?.Length ?? 0) == 0 ||
-                    _areas.Splines.Count == 0 || _splineToDebug < 0 ||
-                    _splineToDebug >= _areas.Splines.Count) return;
-                
-                if(_drawSamples)
-                    DrawSamples(settings);
-
-                if(_drawFloor || _drawWall || _drawReserved)
-                    DrawRoomDebug(settings);
-            }
-
-            private void DrawSamples(ProceduralInteriorSettings settings)
-            {
-                if (!settings) return;
-                
-                Vector3 size = new Vector3(settings.SampleDimension.x - 0.1f, 0.0f, settings.SampleDimension.x - 0.1f);
-                
-                int maxX = _grid.GetLength(0);
-                int maxY = _grid.GetLength(1);
-
-                for (int x = 0; x < maxX; x++)
+                for (int y = 0; y < maxY; y++)
                 {
-                    for (int y = 0; y < maxY; y++)
-                    {
-                        Sample sample = _grid[x, y];
-                        
-                        if(sample == null) continue;
-                        
-                        Gizmos.color = Sample.GetSampleFlagsColor(sample.Flags);
+                    Sample sample = _grid[x, y];
+                    
+                    if(sample == null) continue;
+                    
+                    Gizmos.color = Sample.GetSampleFlagsColor(sample.Flags);
 
-                        Vector3 center = GridPointToWorldPoint(x, y);
+                    Vector3 center = GridPointToWorldPoint(x, y);
+                    Gizmos.DrawCube(center, size);
+                }
+            }
+        }
+
+        private void DrawRoomDebug(ProceduralInteriorSettings settings)
+        {
+            if (!settings) return;
+            
+            foreach (Room room in _rooms)
+            {
+                Gizmos.color = room.debugColor;
+                
+                if(_drawFloor)
+                    foreach (GridSpan space in room.Spaces)
+                    {
+                        Vector3 startPoint = GridPointToWorldPoint(space.Min);
+                        Vector3 endPoint   = GridPointToWorldPoint(space.Max);
+                        Vector3 center     = (startPoint + endPoint) / 2;
+
+                        Vector2Int dimension = space.GetDimension();
+                        Vector3 size = new Vector3((settings.SampleDimension.x * dimension.x) - 0.1f, 0.0f, (settings.SampleDimension.x * dimension.y) - 0.1f);
+
                         Gizmos.DrawCube(center, size);
                     }
-                }
-            }
 
-            private void DrawRoomDebug(ProceduralInteriorSettings settings)
-            {
-                if (!settings) return;
+
+                if (_drawWall)
+                    foreach (Wall wall in room.Walls)
+                    {
+                        Gizmos.color = wall.IsDoor ? Color.green : Color.white;
+
+                        Vector3 size       = wall.End - wall.Start;
+                        Vector3 sizeNormal = size.normalized;
+
+                        float x = Mathf.Abs(size.x) - (sizeNormal.x * 0.075f) + (sizeNormal.z * 0.05f);
+                        float y = 3.0f;
+                        float z = Mathf.Abs(size.z) - (sizeNormal.z * 0.075f) + (sizeNormal.x * 0.05f);
+
+                        Vector3 center = wall.Start + wall.End;
+                        center.x /= 2;
+                        center.y += 1.5f;
+                        center.z /= 2;
+                        center += (wall.Normal * 0.1f);
+
+                        Gizmos.DrawCube(center, new Vector3(x, y, z));
+                    }
                 
-                foreach (Room room in _rooms)
-                {
-                    Gizmos.color = room.debugColor;
-                    
-                    if(_drawFloor)
-                        foreach (GridSpan space in room.Spaces)
-                        {
-                            Vector3 startPoint = GridPointToWorldPoint(space.Min);
-                            Vector3 endPoint   = GridPointToWorldPoint(space.Max);
-                            Vector3 center     = (startPoint + endPoint) / 2;
+                if(_drawReserved)
+                    foreach (Vector2Int reserved in room.Reserved)
+                    {
+                        Sample sample = _grid[reserved.x, reserved.y];
+                        if(sample == null) continue;
+                        
+                        Vector3 point = GridPointToWorldPoint(reserved);
+                        Vector3 size = new Vector3(settings.SampleDimension.x - 0.35f, 0.2f, settings.SampleDimension.x - 0.35f);
 
-                            Vector2Int dimension = space.GetDimension();
-                            Vector3 size = new Vector3((settings.SampleDimension.x * dimension.x) - 0.1f, 0.0f, (settings.SampleDimension.x * dimension.y) - 0.1f);
-
-                            Gizmos.DrawCube(center, size);
-                        }
-
-
-                    if (_drawWall)
-                        foreach (Wall wall in room.Walls)
-                        {
-                            Gizmos.color = wall.IsDoor ? Color.green : Color.white;
-
-                            Vector3 size       = wall.End - wall.Start;
-                            Vector3 sizeNormal = size.normalized;
-
-                            float x = Mathf.Abs(size.x) - (sizeNormal.x * 0.075f) + (sizeNormal.z * 0.05f);
-                            float y = 3.0f;
-                            float z = Mathf.Abs(size.z) - (sizeNormal.z * 0.075f) + (sizeNormal.x * 0.05f);
-
-                            Vector3 center = wall.Start + wall.End;
-                            center.x /= 2;
-                            center.y += 1.5f;
-                            center.z /= 2;
-                            center += (wall.Normal * 0.1f);
-
-                            Gizmos.DrawCube(center, new Vector3(x, y, z));
-                        }
-                    
-                    if(_drawReserved)
-                        foreach (Vector2Int reserved in room.Reserved)
-                        {
-                            Sample sample = _grid[reserved.x, reserved.y];
-                            if(sample == null) continue;
-                            
-                            Vector3 point = GridPointToWorldPoint(reserved);
-                            Vector3 size = new Vector3(settings.SampleDimension.x - 0.35f, 0.2f, settings.SampleDimension.x - 0.35f);
-
-                            Gizmos.color = sample.IsFlagSet(SampleFlags.RESERVED) ? Color.green : Color.red;
-                            Gizmos.DrawCube(point, size);
-                            Gizmos.color = room.debugColor;
-                            Gizmos.DrawSphere(point, 0.4f);
-                        }
-                }
+                        Gizmos.color = sample.IsFlagSet(SampleFlags.RESERVED) ? Color.green : Color.red;
+                        Gizmos.DrawCube(point, size);
+                        Gizmos.color = room.debugColor;
+                        Gizmos.DrawSphere(point, 0.4f);
+                    }
             }
+        }
 
-            private void OnValidate()
+        private void OnValidate()
+        {
+            if (!Guid.TryParse(_assetID, out Guid test))
             {
-                if (!Guid.TryParse(_assetID, out Guid test))
-                {
-                    Debug.Log($"{gameObject.name} Invalid Asset ID, assigning new ID");
-                    _assetID = Guid.NewGuid().ToString();
-                }
+                Debug.Log($"{gameObject.name} Invalid Asset ID, assigning new ID");
+                _assetID = Guid.NewGuid().ToString();
             }
-        #endif
-        #endregion
+        }
+    #endif
+#endregion
     }
 }

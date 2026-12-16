@@ -79,7 +79,7 @@ namespace ProceduralInterior
             _structures.AddRange(inStructures);
         }
 
-        public void AddFurniture(FurnishingBase inStructure)
+        public void AddFurniture(Furnishing inStructure)
         {
             _structures.Add(inStructure.gameObject);
         }

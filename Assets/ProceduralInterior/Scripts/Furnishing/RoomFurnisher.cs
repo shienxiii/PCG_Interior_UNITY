@@ -30,7 +30,7 @@ namespace ProceduralInterior.FunctionLib
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
 
             // go through the main furniture to spawn
-            foreach (FurnishingBase prefab in theme.Main)
+            foreach (Furnishing prefab in theme.Main)
             {
                 if (!prefab) continue;
 
@@ -38,7 +38,7 @@ namespace ProceduralInterior.FunctionLib
             }
         }
 
-        private static void SampleRoomForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex, List<GridSpan> spaces)
+        private static void SampleRoomForFurnishing(Interior interior, Furnishing furnishing, int roomIndex, List<GridSpan> spaces)
         {
             // filter out spaces that are unable to fit the furnishing
             List<SpatialFitInfo> filteredSpaces = SpatialFitInfo.FilterSpacesToFitDimension(spaces, furnishing.BlockSpan);
@@ -51,7 +51,7 @@ namespace ProceduralInterior.FunctionLib
             }
         }
 
-        private static bool TryCreateJobForFurnishing(Interior interior, FurnishingBase furnishing, int roomIndex,
+        private static bool TryCreateJobForFurnishing(Interior interior, Furnishing furnishing, int roomIndex,
                                                         SpatialFitInfo spatialFit)
         {
             Sample[,] grid = interior.Grid;
@@ -78,7 +78,7 @@ namespace ProceduralInterior.FunctionLib
             return success;
         }
 
-        private static List<FurnishingSpawnJob> TryCreateSpawnJobs(Interior interior, FurnishingBase furnishing, Vector2Int spaceMin,
+        private static List<FurnishingSpawnJob> TryCreateSpawnJobs(Interior interior, Furnishing furnishing, Vector2Int spaceMin,
                                                                 in FitTransform fit)
         {
             Sample[,] grid = interior.Grid;

@@ -4,7 +4,7 @@ using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
 
-public class FurnishingBase : MonoBehaviour
+public class Furnishing : MonoBehaviour
 {
     // This GridSpan is made up of all _occupy, _reserves and _blocking points
     [SerializeField]
