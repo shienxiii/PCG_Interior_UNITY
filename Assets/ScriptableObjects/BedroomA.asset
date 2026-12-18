@@ -15,7 +15,9 @@ MonoBehaviour:
   _furnishing:
   - prefab: {fileID: 3075581854353575703, guid: 5d3c4d4e45e0e9144b71684588b6bda4, type: 3}
     LocalOffset: {x: 0, y: 0}
+    LocalRotation: 0
     shiftOpt: 0
   - prefab: {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
-    LocalOffset: {x: 0, y: 3}
+    LocalOffset: {x: -3, y: 4}
+    LocalRotation: 0
     shiftOpt: 0

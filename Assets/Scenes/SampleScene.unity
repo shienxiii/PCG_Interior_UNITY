@@ -524,7 +524,7 @@ Transform:
   m_GameObject: {fileID: 605724357}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 3.23, y: 0, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -542,8 +542,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20339f4988d45bc42b97f7590f1da748, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FurnishingSetEditor
-  _furnishingSet: {fileID: 0}
-  _furnishings: []
+  _furnishingSet: {fileID: 11400000, guid: 6c5afd7b654041949a88df1677cb4fde, type: 2}
+  _furnishings:
+  - prefab: {fileID: 3075581854353575703, guid: 5d3c4d4e45e0e9144b71684588b6bda4, type: 3}
+    LocalOffset: {x: 0, y: 0}
+    LocalRotation: 0
+    shiftOpt: 0
+  - prefab: {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
+    LocalOffset: {x: -3, y: 4}
+    LocalRotation: 0
+    shiftOpt: 0
+  _autoRefresh: 1
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
