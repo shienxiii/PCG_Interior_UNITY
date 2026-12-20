@@ -110,9 +110,10 @@ public class Furnishing : MonoBehaviour
 
     private void DebugDrawSpan()
     {
-        Vector2Int min = _blockSpan.Min;
-        Vector2Int max = _blockSpan.Max;
-        Vector2Int blockDim = _blockSpan.GetDimension();
+        GridSpan span = GridMathLibrary.RotateSpan((int)transform.rotation.eulerAngles.y, _blockSpan);
+        Vector2Int min = span.Min;
+        Vector2Int max = span.Max;
+        Vector2Int blockDim = span.GetDimension();
         Vector2 dim = _settings.SampleDimension;
 
         Vector3 size = new Vector3(blockDim.x * dim.x, dim.y, blockDim.y * dim.x);
