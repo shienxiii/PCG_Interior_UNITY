@@ -498,61 +498,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &605724357
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 605724358}
-  - component: {fileID: 605724359}
-  m_Layer: 0
-  m_Name: TestFurnishingSet
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &605724358
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605724357}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.23, y: 0, z: -0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &605724359
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605724357}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 20339f4988d45bc42b97f7590f1da748, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FurnishingSetEditor
-  _furnishingSet: {fileID: 11400000, guid: 6c5afd7b654041949a88df1677cb4fde, type: 2}
-  _furnishings:
-  - prefab: {fileID: 3075581854353575703, guid: 5d3c4d4e45e0e9144b71684588b6bda4, type: 3}
-    LocalOffset: {x: 0, y: 0}
-    LocalRotation: 0
-    shiftOpt: 0
-  - prefab: {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
-    LocalOffset: {x: -3, y: 4}
-    LocalRotation: 0
-    shiftOpt: 0
-  _autoRefresh: 1
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1313,4 +1258,3 @@ SceneRoots:
   - {fileID: 1138980935}
   - {fileID: 1199447387}
   - {fileID: 1248416783}
-  - {fileID: 605724358}

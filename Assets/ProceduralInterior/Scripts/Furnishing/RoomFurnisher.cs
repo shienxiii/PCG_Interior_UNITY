@@ -5,12 +5,12 @@ using ProceduralInterior.Types;
 using Unity.VisualScripting;
 using UnityEngine;
 
-// Static class used to handle filling the room 
+// Static class used to handle filling the room with Furnishings
 namespace ProceduralInterior.FunctionLib
 {
     public static class RoomFurnisher
     {
-        public static void FurnishInterior(Interior interior, RoomTheme theme)
+        public static void SampleInterior(Interior interior, RoomTheme theme)
         {
             for (int i = 0; i < interior.Rooms.Count; i++)
             {
@@ -29,13 +29,24 @@ namespace ProceduralInterior.FunctionLib
             Room room = interior.Rooms[roomIndex]; // room we're populating
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
 
+            foreach (FurnishingSet set in theme.MainSets)
+            {
+                
+            }
+
             // go through the main furniture to spawn
-            foreach (Furnishing prefab in theme.Main)
+            foreach (Furnishing prefab in theme.MainFurnishings)
             {
                 if (!prefab) continue;
 
                 SampleRoomForFurnishing(interior, prefab, roomIndex, spaces);
             }
+        }
+
+        private static void SampleRoomForSet(Interior interior, FurnishingSet inSet,
+                                                int roomIndex, List<GridSpan> spaces)
+        {
+            
         }
 
         private static void SampleRoomForFurnishing(Interior interior, Furnishing furnishing, int roomIndex, List<GridSpan> spaces)

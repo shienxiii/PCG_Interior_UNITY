@@ -215,7 +215,7 @@ namespace ProceduralInterior
 
             float sampling = stopwatch.ElapsedMilliseconds;
             
-            RoomFurnisher.FurnishInterior(this, _debugTheme);
+            RoomFurnisher.SampleInterior(this, _debugTheme);
             float furnished = stopwatch.ElapsedMilliseconds;
             
             if(_spawnStructures)

@@ -12,10 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7772363b7df194d4d8cd1559f82e407d, type: 3}
   m_Name: TestTheme
   m_EditorClassIdentifier: Assembly-CSharp::RoomTheme
-  _main:
+  _mainSets: []
+  _mainFurnishings:
   - {fileID: 3075581854353575703, guid: 5d3c4d4e45e0e9144b71684588b6bda4, type: 3}
   - {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
   - {fileID: 6731842767166890642, guid: 17fb9e7574d4a54489a9d29097ae7a69, type: 3}
+  - {fileID: 5398239375096408463, guid: 9fc5e9db64358d74b858d333d15f8419, type: 3}
+  _subSets: []
+  _subFurnishings:
   - {fileID: 2327347959304509564, guid: 057be7dd5d37bb74b8f78b5b5e3a4172, type: 3}
-  _sub: []
-  _roomKitOverride: {fileID: 0}
+  - {fileID: 3572976180338224340, guid: de6cd35c58c731d43addec57176fbbc7, type: 3}
+  _roomKitOverride:
+    _floor:
+      _prefab: {fileID: 0}
+      _dimension: {x: 0, y: 0, z: 0}
+    _wall:
+      _prefab: {fileID: 0}
+      _dimension: {x: 0, y: 0, z: 0}
+    _doorWall:
+      _prefab: {fileID: 0}
+      _dimension: {x: 0, y: 0, z: 0}
+    _ceiling:
+      _prefab: {fileID: 0}
+      _dimension: {x: 0, y: 0, z: 0}

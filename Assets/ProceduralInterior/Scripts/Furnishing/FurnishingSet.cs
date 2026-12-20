@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ProceduralInterior.Types;
 using UnityEngine;
 
 [Flags]
@@ -31,4 +32,5 @@ public class FurnishingSet : ScriptableObject
 {
     [SerializeField] private List<FurnishingPlacement> _furnishing;
     public List<FurnishingPlacement> Furnishings => _furnishing;
+    public GridSpan BlockSpan;
 }

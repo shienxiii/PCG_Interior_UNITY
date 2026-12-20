@@ -18,6 +18,6 @@ MonoBehaviour:
     LocalRotation: 0
     shiftOpt: 0
   - prefab: {fileID: 9058240229699896040, guid: 18a5fccdf372bc845be70e88fb8fe44c, type: 3}
-    LocalOffset: {x: -3, y: 4}
-    LocalRotation: 0
+    LocalOffset: {x: 0, y: 4}
+    LocalRotation: 180
     shiftOpt: 0

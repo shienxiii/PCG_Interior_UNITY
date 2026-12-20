@@ -13,7 +13,7 @@ public class Furnishing : MonoBehaviour
     [SerializeField]
     private List<SampleTask> _samples;
 
-    public GridSpan BlockSpan                => _blockSpan;
+    public GridSpan BlockSpan          => _blockSpan;
     public List<SampleTask> Samples    => _samples;
 
 #if UNITY_EDITOR

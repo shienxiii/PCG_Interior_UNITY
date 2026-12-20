@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ProceduralInterior;
+using ProceduralInterior.Types;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +16,7 @@ public class FurnishingSetEditor : MonoBehaviour
     [SerializeField] private FurnishingSet _furnishingSet;
     [SerializeField] private List<FurnishingPlacement> _furnishings = new();
     [SerializeField] private bool _autoRefresh = true;
+    [SerializeField] private GridSpan _setSpan;
     
     private List<Furnishing> _instances = new();
 
@@ -71,11 +73,13 @@ public class FurnishingSetEditor : MonoBehaviour
         }
     }
 
-    [ContextMenu("Update from Instance")]
-    public void UpdateFromInstance()
+    [ContextMenu("Update from Instances")]
+    public void UpdateFromInstances()
     {
         ProceduralInteriorSettings settings = InteriorManager.Settings;
         float space = settings.SampleDimension.x;
+
+        List<Vector2Int> span = new();
         
         for(int i = 0; i < _instances.Count; i++)
         {
@@ -85,17 +89,27 @@ public class FurnishingSetEditor : MonoBehaviour
             
             Transform instanceTransform = instance.transform;
             
-            // convert position to grid space
+            // convert position and rotation to grid space
             Vector3 localPos = transform.InverseTransformPoint(instanceTransform.position);
             Quaternion localRot = Quaternion.Inverse(transform.rotation) * instanceTransform.rotation;
 
             int x = (int)(localPos.x / space) + (int)((localPos.x + (space / 2)) % space);
             int y = (int)(localPos.z / space) + (int)((localPos.z + (space / 2)) % space);
+            int rot = (int) (localRot.eulerAngles.y + 45.0f);
+            rot /= 90;
+            rot *= 90;
 
             FurnishingPlacement placement = _furnishings[i];
             placement.LocalOffset = new Vector2Int(x, y);
+            placement.LocalRotation = rot;
             _furnishings[i] = placement;
+
+            foreach (SampleTask sampleTask in instance.Samples)
+                span.Add(placement.LocalOffset + sampleTask.Point);
+
         }
+
+        _setSpan = new GridSpan(span);
         
         RefreshInstances();
     }
