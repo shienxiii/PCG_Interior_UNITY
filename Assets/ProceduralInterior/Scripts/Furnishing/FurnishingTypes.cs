@@ -37,7 +37,7 @@ public struct SpatialFitInfo
         FitTransforms = inPlausibleRotations;
     }
 
-    public static List<SpatialFitInfo> FilterSpacesToFitDimension(List<GridSpan> spaces, GridSpan furnishingSpan)
+    public static List<SpatialFitInfo> FilterSpacesToFitSpan(List<GridSpan> spaces, GridSpan inSpan)
     {
         List<SpatialFitInfo> usableSpaces = new();
 
@@ -45,7 +45,7 @@ public struct SpatialFitInfo
         {
             Vector2Int spaceDim = spaces[i].GetDimension();
 
-            List<FitTransform> fitTransforms = CalculateRotationAndAvailableOffsets(spaceDim, furnishingSpan);
+            List<FitTransform> fitTransforms = CalculateRotationAndAvailableOffsets(spaceDim, inSpan);
 
             if(fitTransforms.Count > 0)
                 usableSpaces.Add(new SpatialFitInfo(spaces[i], fitTransforms));
@@ -60,7 +60,7 @@ public struct SpatialFitInfo
         Vector2Int furnishingDim = furnishingSpan.GetDimension();
 
         FitTransform CreateFit(int yRotation, Vector2Int inMaxOffset)
-            => new FitTransform(yRotation, CalculateCenterOffset(yRotation, furnishingSpan), inMaxOffset);
+            => new (yRotation, CalculateCenterOffset(yRotation, furnishingSpan), inMaxOffset);
 
         if (CanFitInSpace(spaceDim, furnishingDim))
         {

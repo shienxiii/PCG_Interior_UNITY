@@ -21,7 +21,6 @@
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Editor/GridRotationDrawer.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/FunctionLib/MathLib.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/FunctionLib/RoomParser.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Furnishing/FurnishingSet.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Furnishing/FurnishingTypes.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/SpawnJobs.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/ProceduralInterior/Scripts/Types/BorderTypes.cs" root0="FORCE_HIGHLIGHTING" />
@@ -120,7 +119,8 @@
       <workItem from="1797248058452" duration="4657000" />
       <workItem from="1797302071388" duration="14207000" />
       <workItem from="1797421140636" duration="40905000" />
-      <workItem from="1797768128429" duration="7505000" />
+      <workItem from="1797768128429" duration="12881000" />
+      <workItem from="1797947384461" duration="7473000" />
     </task>
     <servers />
   </component>

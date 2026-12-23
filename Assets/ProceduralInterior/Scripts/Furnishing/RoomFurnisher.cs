@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using ProceduralInterior.Types;
-using Unity.VisualScripting;
 using UnityEngine;
 
 // Static class used to handle filling the room with Furnishings
@@ -29,11 +27,6 @@ namespace ProceduralInterior.FunctionLib
             Room room = interior.Rooms[roomIndex]; // room we're populating
             List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
 
-            foreach (FurnishingSet set in theme.MainSets)
-            {
-                
-            }
-
             // go through the main furniture to spawn
             foreach (Furnishing prefab in theme.MainFurnishings)
             {
@@ -42,17 +35,11 @@ namespace ProceduralInterior.FunctionLib
                 SampleRoomForFurnishing(interior, prefab, roomIndex, spaces);
             }
         }
-
-        private static void SampleRoomForSet(Interior interior, FurnishingSet inSet,
-                                                int roomIndex, List<GridSpan> spaces)
-        {
-            
-        }
-
+        
         private static void SampleRoomForFurnishing(Interior interior, Furnishing furnishing, int roomIndex, List<GridSpan> spaces)
         {
             // filter out spaces that are unable to fit the furnishing
-            List<SpatialFitInfo> filteredSpaces = SpatialFitInfo.FilterSpacesToFitDimension(spaces, furnishing.BlockSpan);
+            List<SpatialFitInfo> filteredSpaces = SpatialFitInfo.FilterSpacesToFitSpan(spaces, furnishing.BlockSpan);
             
             while (filteredSpaces.Count > 0)
             {
@@ -65,7 +52,6 @@ namespace ProceduralInterior.FunctionLib
         private static bool TryCreateJobForFurnishing(Interior interior, Furnishing furnishing, int roomIndex,
                                                         SpatialFitInfo spatialFit)
         {
-            Sample[,] grid = interior.Grid;
             GridSpan space = spatialFit.Space;
 
             bool success = false;
@@ -74,7 +60,7 @@ namespace ProceduralInterior.FunctionLib
             {
                 FitTransform fit = SamplerHelperFunctions.GetRandomElement(spatialFit.FitTransforms, interior.FurnishingRandom, true);
                 
-                List<FurnishingSpawnJob> spawnJobs = TryCreateSpawnJobs(interior, furnishing, spatialFit.Space.Min, in fit);
+                List<FurnishingSpawnJob> spawnJobs = TryCreateSpawnJobs(interior, furnishing, space.Min, in fit);
                 
                 while (spawnJobs.Count > 0 && !success)
                 {
@@ -190,9 +176,9 @@ namespace ProceduralInterior.FunctionLib
         /// </summary>
         /// <param name="grid"></param>
         /// <param name="roomIndex"></param>
-        /// <param name="samples"></param>
+        /// <param name="inTasks"></param>
         /// <returns></returns>
-        private static bool TryToggleStates(Interior interior, int roomIndex, List<SampleTask> samples)
+        private static bool TryToggleStates(Interior interior, int roomIndex, List<SampleTask> inTasks)
         {
             if (interior == null) return false;
 
@@ -200,34 +186,34 @@ namespace ProceduralInterior.FunctionLib
             Room room = interior.Rooms[roomIndex];
             
             // cache for points 
-            List<Vector2Int> points = new(samples.Count);
-            List<SampleFlags> prevFlags = new(samples.Count);
-            List<Vector2Int> reserved = room.Reserved.ToList();
+            List<Vector2Int> points = new(inTasks.Count);
+            List<SampleFlags> prevFlags = new(inTasks.Count);
+            List<Vector2Int> reserved = new();
 
-            foreach (SampleTask s in samples)
+            foreach (SampleTask task in inTasks)
             {
-                if (!GridParser.IsValidPoint(grid, s.Point)) continue;   
+                if (!GridParser.IsValidPoint(grid, task.Point)) continue;   
                 
-                Sample sample = grid[s.Point.x, s.Point.y];
+                Sample sample = grid[task.Point.x, task.Point.y];
                 if(sample == null || sample.RoomIndex != roomIndex) continue;
                 
-                if(s.Flags.IsFlagSet(SampleFlags.RESERVED))
-                    reserved.Add(s.Point);
+                if(task.Flags.IsFlagSet(SampleFlags.RESERVED))
+                    reserved.Add(task.Point);
                 
-                points.Add(s.Point);
+                points.Add(task.Point);
                 prevFlags.Add(sample.Flags);
                 
-                sample.AddFlag(s.Flags);
+                sample.AddFlag(task.Flags);
             }
 
             // Compile all reserved samples to a reserved samples to a hashset to check reachability
-            bool allPointsReachable = GridParser.TestPointReachability(grid, reserved);
+            List<Vector2Int> allReserved = SamplerHelperFunctions.MergeCollectionsToList(reserved, room.Reserved);
+            bool allPointsReachable = GridParser.TestPointReachability(grid, allReserved);
             
-            if(!allPointsReachable)
+            if(!allPointsReachable) // revert if some reserved points are unreachable
                 for(int i = 0; i < points.Count; i++)
                     grid[points[i].x, points[i].y].OverrideFlag(prevFlags[i]);
-            
-            if(allPointsReachable)
+            else
                 room.AddReservedSamples(reserved);
             
             return allPointsReachable;

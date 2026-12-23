@@ -32,6 +32,8 @@ namespace ProceduralInterior.Types
         }
     }
 
+    // Collection of operations to add to SampleFlags
+    // Think of it as similar to adding functions to classes or structs except to a type
     public static class SampleFlagsOperations
     {
         /// <summary>

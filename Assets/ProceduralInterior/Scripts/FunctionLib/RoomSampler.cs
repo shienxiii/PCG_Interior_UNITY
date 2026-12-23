@@ -268,8 +268,7 @@ namespace ProceduralInterior.FunctionLib
                 int maxStart = group.Count - doorSize + 1;
                 int start = random.Next(maxStart);
                 List<int> toDoor = group.Borders.GetRange(start, doorSize);
-
-                Debug.Log(toDoor.Count);
+                
                 foreach (var borderIndex in toDoor)
                 {
                     // flag the selected border for a door
