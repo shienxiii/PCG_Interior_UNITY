@@ -260,6 +260,7 @@ namespace ProceduralInterior.FunctionLib
                 {
                     // only remove from current since we already made sure the rooms won't point back to lower indexed rooms
                     current.Neighbours.Remove(n);
+                    inRoomBorders[n].Neighbours.Remove(roomIndex);
                     continue;
                 }
 
