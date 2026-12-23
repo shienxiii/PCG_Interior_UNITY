@@ -61,13 +61,6 @@ public static class BorderSampler
 
         // Clean up rooms
         SanitizeRoomBorders(borders, outRoomBorders);
-
-        for (int roomIndex = 0; roomIndex < outRoomBorders.Length; roomIndex++)
-        {
-            RoomBorders room = outRoomBorders[roomIndex];
-            
-            Debug.LogWarning($"{roomIndex} | {room.ToString()}");
-        }
     }
     
     // Test if there is a border between 2 sample points and create the border
@@ -130,7 +123,6 @@ public static class BorderSampler
     /// <param name="roomBorders"></param>
     private static void SortAndSplitBorderGroup(List<Border> bordersList, List<BorderGroup> inBorderGroups)
     {
-        Debug.Log("Sort and Split");
         if (bordersList == null || inBorderGroups == null) return;
 
         for (int i = inBorderGroups.Count - 1; i >= 0; i--)
@@ -139,14 +131,14 @@ public static class BorderSampler
             if(borderGroup == null || borderGroup.Count == 0) continue;
             
             List<int> borders = borderGroup.Borders;
-            
-            
+
             // sort the border 
             if(borderGroup.Direction == Vector2Int.right)
                 borders.Sort((a, b) => bordersList[a].Start.x.CompareTo(bordersList[b].Start.x));
             else
                 borders.Sort((a, b) => bordersList[a].Start.z.CompareTo(bordersList[b].Start.z));
 
+            // ensure border is continuous, otherwise split it
             int end = borders[0];
             List<int> cache = new() { end }; // cache to be consumed when creating new BorderGroup
             

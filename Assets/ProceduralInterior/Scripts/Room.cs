@@ -6,6 +6,34 @@ using UnityEngine;
 
 namespace ProceduralInterior
 {
+    public struct RoomSamplerCache
+    {
+        public List<Vector2Int> RoomSamples; // samples to be cached as a room
+        public List<Vector2Int> NextSamples; // samples directly next to the samples in RoomSamples that are currently unassigned
+
+        public void Initialize()
+        {
+            RoomSamples = new();
+            NextSamples = new();
+        }
+
+        public void Clear()
+        {
+            RoomSamples.Clear();
+            NextSamples.Clear();;
+        }
+
+        public void AddRoomSample(Vector2Int inPoint)
+        {
+            RoomSamples.Add(inPoint);
+        }
+
+        public void AddNextSample(Vector2Int inPoint)
+        {
+            NextSamples.Add(inPoint);
+        }
+    }
+    
     /// <summary>
     /// This class hold a single room in an Interior.
     /// The values in this class all refers to an index in the owning Interior
@@ -27,8 +55,8 @@ namespace ProceduralInterior
         public List<Vector2Int> Reserved               => _reserved;
 
 #if UNITY_EDITOR
-            public Color debugColor;
-        #endif
+        public Color debugColor;
+#endif
 
         public Room(List<Vector2Int> samples)
         {
@@ -55,8 +83,6 @@ namespace ProceduralInterior
         {
             _reserved.AddRange(inSamples);
         }
-        
-        
 
         /// <summary>
         /// Convert a Vector2Int from Room's relative point to the owning Interior's relative point

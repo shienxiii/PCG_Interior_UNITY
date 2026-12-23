@@ -38,16 +38,16 @@ namespace ProceduralInterior
 
         #if UNITY_EDITOR
             [Header("Debug")]
-            [SerializeField] private int _splineToDebug      = 0;
-            [SerializeField] public bool _applySeed          = false;
-            [SerializeField] public int _debugRoomSeed       = 5000;
-            [SerializeField] public int _debugFurnishingSeed = 5000;
-            [SerializeField] private bool _drawSamples       = false;
-            [SerializeField] private bool _drawFloor         = false;
-            [SerializeField] private bool _drawWall          = false;
-            [SerializeField] private bool _drawReserved      = false;
-            [SerializeField] private bool _spawnStructures   = false;
-            [SerializeField] private bool _spawnFurnishing   = false;
+            [SerializeField] private int _splineToDebug       = 0;
+            [SerializeField] public bool _applySeed           = false;
+            [SerializeField] private int _debugRoomSeed       = 5000;
+            [SerializeField] private int _debugFurnishingSeed = 5000;
+            [SerializeField] private bool _drawSamples        = false;
+            [SerializeField] private bool _drawFloor          = false;
+            [SerializeField] private bool _drawWall           = false;
+            [SerializeField] private bool _drawReserved       = false;
+            [SerializeField] private bool _spawnStructures    = false;
+            [SerializeField] private bool _spawnFurnishing    = false;
             
             [SerializeField] private RoomTheme _debugTheme;
         #endif
