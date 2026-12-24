@@ -202,11 +202,12 @@ namespace ProceduralInterior.FunctionLib
             BorderSampler.FilterRoomConnectionForDoorSize(bordersList, inRoomBorders, doorSize);
 
             for(int i = 0; i < inRoomBorders.Length; i++)
-                CreateDoorForRoom(interior.Grid, bordersList, inRoomBorders, i, doorSize, interior.SamplingRandom);
+                CreateDoorForRoom(interior, bordersList, inRoomBorders, i, doorSize, interior.SamplingRandom);
         }
 
-        private static void CreateDoorForRoom(Sample[,] grid, List<Border> bordersList, RoomBorders[] inRoomBorders, int roomIndex, int doorSize, System.Random random)
+        private static void CreateDoorForRoom(Interior interior, List<Border> bordersList, RoomBorders[] inRoomBorders, int roomIndex, int doorSize, System.Random random)
         {
+            Sample[,] grid = interior.Grid;
             // most null tests should have been done beforehand
             RoomBorders current = inRoomBorders[roomIndex];
 
@@ -238,6 +239,9 @@ namespace ProceduralInterior.FunctionLib
                     // flag the samples on both sides
                     grid[roomA.Value.x, roomA.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
                     grid[roomB.Value.x, roomB.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
+                    
+                    interior.Rooms[roomA.Key].AddReservedSample(roomA.Value);
+                    interior.Rooms[roomB.Key].AddReservedSample(roomB.Value);
                 }
             }
         }

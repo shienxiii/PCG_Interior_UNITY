@@ -41,7 +41,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="inPoints">points to look for</param>
         /// <param name="start">starting point to to spread our search from</param>
         /// <returns>whether all point are confirmed to be reachable</returns>
-        public static bool TestPointReachability(Sample[,] grid, ICollection<Vector2Int> inPoints)
+        public static bool TestPointReachability(Sample[,] grid, List<Vector2Int> inPoints)
         {
             if (grid == null || grid.Length == 0) return false;
             if (inPoints == null || inPoints.Count == 0) return true; // no points to test, so just return true
@@ -50,11 +50,19 @@ namespace ProceduralInterior.FunctionLib
             HashSet<Vector2Int> visited   = new();
             Queue<Vector2Int> queue       = new();
 
-            Vector2Int start = remaining.First();
-                
-            remaining.Remove(start);
-            visited.Add(start);
-            queue.Enqueue(start);
+            // ensure the starting point on the queue is not a blocking point
+            for (int i = 0; i < inPoints.Count && queue.Count == 0; i++)
+            {
+                Vector2Int point = inPoints[i];
+                Sample sample = grid[point.x, point.y];
+
+                if (!sample.IsFlagSet(SampleFlags.BLOCKING))
+                {
+                    remaining.Remove(point);
+                    visited.Add(point);
+                    queue.Enqueue(point);
+                }
+            }
 
             Vector2Int[] directions =
             {
@@ -64,18 +72,18 @@ namespace ProceduralInterior.FunctionLib
 
             while (queue.Count > 0 && remaining.Count > 0)
             {
-                Vector2Int from = queue.Dequeue();
+                Vector2Int fromPoint = queue.Dequeue();
 
                 foreach (Vector2Int direction in directions)
                 {
-                    Vector2Int to = from + direction;
+                    Vector2Int nextPoint = fromPoint + direction;
                     
                     // if not a valid point or failed to add to visited
-                    if (!IsValidPoint(grid, to) || visited.Contains(to))
+                    if (!IsValidPoint(grid, nextPoint) || visited.Contains(nextPoint))
                         continue;
                     
-                    Sample prev = grid[from.x, from.y];
-                    Sample next = grid[to.x, to.y];
+                    Sample prev = grid[fromPoint.x, fromPoint.y];
+                    Sample next = grid[nextPoint.x, nextPoint.y];
                     
                     // if both samples are from different room,
                     // only go to next step if both are marked door
@@ -83,16 +91,16 @@ namespace ProceduralInterior.FunctionLib
                         if(!prev.IsFlagSet(SampleFlags.DOOR) || !next.IsFlagSet(SampleFlags.DOOR))
                             continue;
                     
-                    remaining.Remove(to);
+                    // can mark nextPoint as visited and remove from remaining if valid
+                    remaining.Remove(nextPoint);
+                    visited.Add(nextPoint);
                     
-                    // test if sample is marked blocking,
-                    // if yes only go to next step if it's also marked path
+                    // test whether we can queue nextPoint to check its neighbour
                     if (next.IsFlagSet(SampleFlags.BLOCKING))
                         if(!next.IsFlagSet(SampleFlags.PATH))
                             continue;
 
-                    visited.Add(to);
-                    queue.Enqueue(to);
+                    queue.Enqueue(nextPoint);
                 }
             }
             

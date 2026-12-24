@@ -207,7 +207,7 @@ namespace ProceduralInterior.FunctionLib
             }
 
             // Compile all reserved samples to a reserved samples to a hashset to check reachability
-            List<Vector2Int> allReserved = SamplerHelperFunctions.MergeCollectionsToList(reserved, room.Reserved);
+            List<Vector2Int> allReserved = SamplerHelperFunctions.MergeCollectionsToList(room.Reserved, reserved);
             bool allPointsReachable = GridParser.TestPointReachability(grid, allReserved);
             
             if(!allPointsReachable) // revert if some reserved points are unreachable
