@@ -15,8 +15,7 @@ namespace ProceduralInterior.Types
         public KeyValuePair<int, Vector2Int> RoomB;
         private Vector3Range _endPoints;
         private Vector2Int _direction;
-        // Flag for if this border is a door
-        public bool IsDoor;
+        public bool IsDoor; // Flag for if this border is a door
 
 
         /*** PUBLIC PROPERTIES ***/
@@ -97,12 +96,8 @@ namespace ProceduralInterior.Types
 
         public static bool operator ==(Border wallA, Border wallB)
         {
-            // check that the wall span are start and end are approximately the same location
-            /*return (CustomVectorMath.EqualWithTolerance(wallA.Start, wallB.Start) && CustomVectorMath.EqualWithTolerance(wallA.End, wallB.End)) ||
-                (CustomVectorMath.EqualWithTolerance(wallA.Start, wallB.End) && CustomVectorMath.EqualWithTolerance(wallA.End, wallB.Start));*/
-
-            return (wallA.Start == wallB.Start && wallA.End == wallB.End) ||
-                (wallA.Start == wallB.End && wallA.End == wallB.Start);
+            return (CustomVectorMath.EqualWithTolerance(wallA.Start, wallB.Start) && CustomVectorMath.EqualWithTolerance(wallA.End, wallB.End)) ||
+                    (CustomVectorMath.EqualWithTolerance(wallA.Start, wallB.End) && CustomVectorMath.EqualWithTolerance(wallA.End, wallB.Start));
         }
 
         public static bool operator !=(Border wallA, Border wallB)
@@ -127,8 +122,7 @@ namespace ProceduralInterior.Types
 
             return (b - a).normalized;
         }
-
-
+        
         /// <summary>
         /// Return this wall sample's information as a Vector3_Range,
         /// where A == Start and B == End
@@ -138,6 +132,7 @@ namespace ProceduralInterior.Types
         {
             return new Vector3Range(Start, End);
         }
+
     }
 
     

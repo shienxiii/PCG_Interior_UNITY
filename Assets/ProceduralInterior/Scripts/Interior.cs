@@ -192,10 +192,7 @@ namespace ProceduralInterior
         
         public void Clear()
         {
-            // clear all room and wall information
-            foreach (Room room in _rooms)
-                room.ClearStructures();
-            
+            // clear room
             _rooms.Clear();
         }
         
@@ -216,22 +213,21 @@ namespace ProceduralInterior
             float sampling = stopwatch.ElapsedMilliseconds;
             
             RoomFurnisher.SampleInterior(this, _debugTheme);
-            float furnished = stopwatch.ElapsedMilliseconds;
+            float furnished = stopwatch.ElapsedMilliseconds - sampling;
             
             if(_spawnStructures)
                 InteriorObjectPool.SpawnInteriorStructures(this);
-                //InteriorSpawner.SpawnStructures(this);
-            
-            float structure = stopwatch.ElapsedMilliseconds;
+
+            float structure = stopwatch.ElapsedMilliseconds - furnished;
             
             if(_spawnFurnishing)
                 InteriorObjectPool.RunSpawnJob();
 
-            float deco = stopwatch.ElapsedMilliseconds;
+            float deco = stopwatch.ElapsedMilliseconds - structure;
 
             stopwatch.Stop();
 
-            Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Furnishing sampling completed in {furnished - sampling} | Structures spawned in {structure - furnished} ms | Furnishing spawned in {deco - structure}");
+            Debug.Log($"Grid Size {_grid.Length} | Sampling completed in {sampling} ms | Furnishing sampling completed in {furnished} | Structures spawned in {structure} ms | Furnishing spawned in {deco}");
         }
         
         private void OnDrawGizmos()

@@ -6,33 +6,6 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class SpaceGenerator
     {
-        public static void CalculateRoomSpaces(Interior interior, int roomIndex)
-        {
-            if (!interior || roomIndex < 0 || roomIndex >= interior.Rooms.Count) return;
-            
-            Room room = interior.Rooms[roomIndex];
-
-            bool[,] grid = GridParser.ExtractSpanWithConditions(interior.Grid, room.Span,
-                                                                out int remaining, roomIndex);
-
-            while (remaining > 0)
-            {
-                int area = GridParser.GetLargestRectangleInMatrix(grid, out GridSpan rect);
-
-                // something went horribly wrong if area return 0
-                if (area == 0) break;
-                    
-                // set blocks covered by rect to false 
-                ArrayOperatorFunctions.MutateBlockOn2DArray(grid, false, rect.Min.x, rect.Max.x, rect.Min.y, rect.Max.y);
-
-                remaining -= area;
-                rect.Min = room.RoomPointToInteriorPoint(rect.Min);
-                rect.Max = room.RoomPointToInteriorPoint(rect.Max);
-                room.Spaces.Add(rect);
-            }
-
-        }
-
         /// <summary>
         /// Parse the given grid within the context of a given span and generate space information
         /// while ensuring all the samples in a space matches the given conditions.
@@ -44,7 +17,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="inFlags">flags to be matched, only 1 needs to match</param>
         /// <param name="outFlags">flags to filter out</param>
         public static void CalculateSpacesInSpan(Sample[,] grid, GridSpan span, List<GridSpan> outSpaces, int roomIndex,
-                                                    SampleFlags inFlags = SampleFlags.FREE, SampleFlags outFlags = SampleFlags.FREE)
+                                                    SampleFlags inFlags = SampleFlags.FREE, SampleFlags outFlags = SampleFlags.CULL_FLOOR)
         {
             if (grid == null || outSpaces == null || roomIndex < 0) return;
 

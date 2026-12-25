@@ -4,17 +4,27 @@ using ProceduralInterior.FunctionLib;
 using ProceduralInterior.Types;
 using UnityEngine;
 
+[System.Flags]
+public enum FurnishingFlags : byte
+{
+    NULL = 0, // No flag, free to place on any part of the level as long as it doesn't block anything
+    CENTER = 1 << 0, // To be placed on the center of the space it's being assigned to
+    WALL = 1 << 1, // To be placed such that one side is facing the wall
+    FORWARD_X = 1 << 2, // WALL only, local X will be treated as forward against the wall normal, otherwise Z will be default
+    INVERSE_FORWARD = 1 << 3 // WALL only, inverse the forward direction. Normally + side will be pointing at the same direction of the wall normal. This makes it the - side instead
+    
+}
+
 public class Furnishing : MonoBehaviour
 {
     // This GridSpan is made up of all _occupy, _reserves and _blocking points
-    [SerializeField]
-    private GridSpan _blockSpan;
+    [SerializeField] private GridSpan _blockSpan;
+    [SerializeField] private List<SampleTask> _samples;
+    [SerializeField] private FurnishingFlags _flags;
 
-    [SerializeField]
-    private List<SampleTask> _samples;
-
-    public GridSpan BlockSpan          => _blockSpan;
-    public List<SampleTask> Samples    => _samples;
+    public GridSpan BlockSpan       => _blockSpan;
+    public List<SampleTask> Samples => _samples;
+    public FurnishingFlags Flags    => _flags;
 
 #if UNITY_EDITOR
     [SerializeField] private bool _drawDebug = false;
@@ -24,7 +34,7 @@ public class Furnishing : MonoBehaviour
 #endif
 
     /// <summary>
-    /// Return all this furnishing's samples with rotation and offset appled.
+    /// Return all this furnishing's SampleTasks with rotation and offset applied.
     /// NOTE: Offset is applied AFTER rotation
     /// </summary>
     /// <param name="rotation">rotation to apply</param>

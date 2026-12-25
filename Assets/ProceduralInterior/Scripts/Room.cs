@@ -33,7 +33,8 @@ namespace ProceduralInterior
             NextSamples.Add(inPoint);
         }
     }
-    
+
+ 
     /// <summary>
     /// This class hold a single room in an Interior.
     /// The values in this class all refers to an index in the owning Interior
@@ -47,7 +48,6 @@ namespace ProceduralInterior
         private List<GridSpan> _spaces                   = new(); // collection of rectangles made up of all the samples of this room
         private List<Wall> _walls                        = new(); // walls making up and facing this room
         private List<Vector2Int> _reserved               = new(); // indexes to samples within this room marked as reserved
-        private List<GameObject> _structures             = new(); // GameObjects making up this Room, mainly the walls, floors and ceiling
 
         public GridSpan Span                           => _span;
         public List<GridSpan> Spaces                   => _spaces;
@@ -64,12 +64,6 @@ namespace ProceduralInterior
                 System.Random rand = new System.Random();
                 debugColor = new Color(((float)rand.Next(255)) / 255, ((float)rand.Next(255)) / 255, ((float)rand.Next(255)) / 255);
             #endif
-
-            if (samples.Count == 0)
-            {
-                _span = new GridSpan();
-                return;
-            }
 
             _span = new GridSpan(samples);
         }
@@ -93,35 +87,6 @@ namespace ProceduralInterior
         public Vector2Int RoomPointToInteriorPoint(Vector2Int inPoint)
         {
             return inPoint + _span.Min;
-        }
-
-        public void AddStructure(GameObject inStructure)
-        {
-            _structures.Add(inStructure);
-        }
-        
-        public void AddStructures(List<GameObject> inStructures)
-        {
-            _structures.AddRange(inStructures);
-        }
-
-        public void AddFurniture(Furnishing inStructure)
-        {
-            _structures.Add(inStructure.gameObject);
-        }
-
-        public void ClearStructures()
-        {
-            foreach (GameObject structure in _structures)
-            {
-                #if UNITY_EDITOR
-                    GameObject.DestroyImmediate(structure);
-                #else
-                    GameObject.Destroy(structure);
-                #endif
-            }
-            
-            _structures.Clear();
         }
     }
 }

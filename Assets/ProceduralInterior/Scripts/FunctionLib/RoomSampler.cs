@@ -65,6 +65,7 @@ namespace ProceduralInterior.FunctionLib
                 roomCache.Add(cache.RoomSamples);
             }
 
+            // Create the room
             foreach (var room in roomCache)
             {
                 int roomIndex = interior.Rooms.Count;
@@ -72,7 +73,7 @@ namespace ProceduralInterior.FunctionLib
                 interior.Rooms.Add(newRoom);
                 
                 // Calculate the spaces for floor
-                SpaceGenerator.CalculateSpacesInSpan(interior.Grid, newRoom.Span, newRoom.Spaces, roomIndex, SampleFlags.FREE, SampleFlags.CULL_FLOOR);
+                SpaceGenerator.CalculateSpacesInSpan(interior.Grid, newRoom.Span, newRoom.Spaces, roomIndex);
             }
         }
 

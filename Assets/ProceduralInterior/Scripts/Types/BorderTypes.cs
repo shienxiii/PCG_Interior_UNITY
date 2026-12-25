@@ -57,7 +57,6 @@ public class BorderGroup
 public class RoomBorders
 {
     private List<int> _borders = new();
-    
 
     /// <summary>
     /// Borders connected to this room

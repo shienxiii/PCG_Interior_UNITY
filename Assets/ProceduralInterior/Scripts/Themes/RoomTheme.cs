@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using ProceduralInterior;
 using UnityEngine;
-
 
 /// <summary>
 /// Holds information of how a room should look and how is should be furnished
