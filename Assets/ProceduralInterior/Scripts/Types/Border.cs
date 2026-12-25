@@ -5,14 +5,30 @@ using UnityEngine;
 namespace ProceduralInterior.Types
 {
     /// <summary>
+    /// Holds information on the sample of one side of a border.
+    /// Include sample points and normal
+    /// </summary>
+    public struct BorderSide
+    {
+        public Vector2Int Point;
+        public Vector3 Normal;
+
+        public BorderSide(Vector2Int inPoint, Vector2Int inNormal)
+        {
+            Point = inPoint;
+            Normal = new Vector3(inNormal.x, 0.0f, inNormal.y);
+            Normal.Normalize();
+        }
+    }
+    
+    /// <summary>
     /// This class hold information of a wall segment of an Interior.
     /// The values in this class all in the context of the owning Interior
     /// </summary>
     [Serializable]
     public struct Border
     {
-        public KeyValuePair<int, Vector2Int> RoomA;
-        public KeyValuePair<int, Vector2Int> RoomB;
+        public Dictionary<int, BorderSide> Sides;
         private Vector3Range _endPoints;
         private Vector2Int _direction;
         public bool IsDoor; // Flag for if this border is a door
@@ -32,38 +48,34 @@ namespace ProceduralInterior.Types
                         Vector3Range inEndPoints)
         {
             _endPoints = inEndPoints;
+            IsDoor = false;
             
             // if _endPoints.A(treated as start in Border) is bigger than _endPoints.B(treated as end in Border),
             // swap their position
-            bool shouldSwap =
-                (_endPoints.A.x > _endPoints.B.x &&
-                 !Mathf.Approximately(_endPoints.A.x, _endPoints.B.x)) ||
-                (Mathf.Approximately(_endPoints.A.x, _endPoints.B.x) &&
-                 _endPoints.A.z > _endPoints.B.z);
+            bool shouldSwap = (_endPoints.A.x > _endPoints.B.x &&
+                                !Mathf.Approximately(_endPoints.A.x, _endPoints.B.x)) ||
+                                (Mathf.Approximately(_endPoints.A.x, _endPoints.B.x) &&
+                                _endPoints.A.z > _endPoints.B.z);
 
             if (shouldSwap)
                 (_endPoints.A, _endPoints.B) = (_endPoints.B, _endPoints.A);
-
-            RoomA = inRoomA;
-            RoomB = inRoomB;
             
             // direction will always be either (1,0,0) or (0,0,1)
             Vector3 dir = _endPoints.B - _endPoints.A;
             _direction = Mathf.Abs(dir.x) > Mathf.Abs(dir.z)
-                ? new Vector2Int(1, 0)
-                : new Vector2Int(0, 1);
+                        ? new Vector2Int(1, 0)
+                        : new Vector2Int(0, 1);
 
-            IsDoor = false;
-        }
+            Sides = new();
 
-        public bool CanMergeForDoor(in Border inBorder)
-        {
-            bool roomMatch = (inBorder.RoomA.Key == RoomA.Key && inBorder.RoomB.Key == RoomB.Key) ||
-                             (inBorder.RoomA.Key == RoomB.Key && inBorder.RoomB.Key == RoomA.Key);
-            bool directionMatch = _direction == inBorder.Direction;
-            bool canMergeEndPoints = CanMergeEndPoints(inBorder);
-
-            return roomMatch && directionMatch && canMergeEndPoints;
+            void TryCreateBorderSide(Dictionary<int, BorderSide> sideDict, in KeyValuePair<int, Vector2Int> inSide, in KeyValuePair<int, Vector2Int> outSide)
+            {
+                if (inSide.Key > -1)
+                    sideDict.Add(inSide.Key, new BorderSide(inSide.Value, outSide.Value - inSide.Value));
+            }
+            
+            TryCreateBorderSide(Sides, inRoomA, inRoomB);
+            TryCreateBorderSide(Sides, inRoomB, inRoomA);
         }
 
         public bool CanMergeEndPoints(in Border inBorder)
@@ -89,11 +101,6 @@ namespace ProceduralInterior.Types
             return HashCode.Combine(Start, End);
         }
 
-        public override string ToString()
-        {
-            return String.Format($"Border | {RoomA.Key} : {RoomB.Key} | {Start}-{End} | DIR : {Direction}");
-        }
-
         public static bool operator ==(Border wallA, Border wallB)
         {
             return (CustomVectorMath.EqualWithTolerance(wallA.Start, wallB.Start) && CustomVectorMath.EqualWithTolerance(wallA.End, wallB.End)) ||
@@ -112,15 +119,9 @@ namespace ProceduralInterior.Types
         /// <returns></returns>
         public Vector3 GetWallNormal(int inRoomIndex)
         {
-            if (inRoomIndex != RoomA.Key && inRoomIndex != RoomB.Key) return Vector3.zero;
+            if (!Sides.ContainsKey(inRoomIndex)) return Vector3.zero;
 
-            Vector3 a = new Vector3(RoomA.Value.x, 0.0f, RoomA.Value.y);
-            Vector3 b = new Vector3(RoomB.Value.x, 0.0f, RoomB.Value.y);
-
-            if (RoomA.Key == inRoomIndex)
-                return (a - b).normalized;
-
-            return (b - a).normalized;
+            return Sides[inRoomIndex].Normal;
         }
         
         /// <summary>

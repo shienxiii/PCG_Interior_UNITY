@@ -6,23 +6,25 @@ namespace ProceduralInterior.FunctionLib
 {
     public static class WallSampler
     {
-        public static void GenerateWallForInterior(Interior interior, List<Border> borders, RoomBorders[] roomBorders)
+        public static void GenerateWallForInterior(Interior interior, RoomBorders[] roomBorders)
         {
-            if (!interior || borders == null || roomBorders == null || interior.Grid == null ||
+            if (!interior || interior.Borders == null || roomBorders == null || interior.Grid == null ||
                 interior.Rooms == null || interior.Rooms.Count == 0 &&
                 interior.Rooms.Count != roomBorders.Length) return;
+            
 
             for(int i = 0; i < roomBorders.Length; i++)
             {
                 RoomBorders current = roomBorders[i];
-                Room room = interior.Rooms[i];
-                
-                if(current == null || room == null) continue;
 
-                List<WallGroup> wallGroups = SortBorders(borders, i, current.Borders);
+                if(current == null) continue;
+
+                // TODO: Rework to include samples in final wall
+                // Create the wall group first
+                List<WallGroup> wallGroups = SortToWallGroup(interior.Borders, i, current.Borders);
                 
                 foreach (WallGroup wallGroup in wallGroups)
-                    MergeWalls(wallGroup, room);
+                    MergeWalls(interior, i, wallGroup);
             }
         }
 
@@ -33,7 +35,7 @@ namespace ProceduralInterior.FunctionLib
         /// <param name="inRoomIndex">Index of the room we are sorting for</param>
         /// <param name="inWallIndexes">Index of the borders making up the target room we're sorting for</param>
         /// <param name="outDoors">If a Border sample is marked door, we're taking it our of the sorted list and create the Wall early here</param>
-        private static List<WallGroup> SortBorders(List<Border> inSamples, int inRoomIndex, List<int> inWallIndexes)
+        private static List<WallGroup> SortToWallGroup(List<Border> inSamples, int inRoomIndex, List<int> inWallIndexes)
         {
             if (inSamples == null || inWallIndexes == null) return null;
 
@@ -53,18 +55,24 @@ namespace ProceduralInterior.FunctionLib
                 if (!wallAdded)
                     walls.Add(new WallGroup(sample, inRoomIndex));
             }
+            
             return walls;
         }
 
         /// <summary>
-        /// Merge all continuous walls and create the final Wall
+        /// Merge all continuous walls and create the final Wall for a single room
         /// </summary>
-        /// <param name="inWallGroup">Wall group we're parsing and merging for</param>
-        /// <param name="inRoom">The room to own the created Walls</param>
-        private static void MergeWalls(WallGroup inWallGroup, Room inRoom)
+        /// <param name="interior">the owning interior</param>
+        /// <param name="roomIndex">index of the room we're generating the wall for</param>
+        /// <param name="inWallGroup">WallGroup belonging to room indexed by roomIndex</param>
+        private static void MergeWalls(Interior interior, int roomIndex, WallGroup inWallGroup)
         {
-            if (inWallGroup == null || inWallGroup.Walls == null || inRoom == null) return;
-
+            if (!interior || interior.Rooms.Count >= roomIndex ||
+                inWallGroup == null || inWallGroup.Walls == null)
+                return;
+            
+            Room room = interior.Rooms[roomIndex];
+            
             // Sort the walls so they're in ascending order based on their direction
             if (inWallGroup.Direction == Vector2Int.right)
                 inWallGroup.Walls.Sort((a, b) => (a.A.x.CompareTo(b.A.x)));
@@ -82,7 +90,7 @@ namespace ProceduralInterior.FunctionLib
                 if (!CustomVectorMath.EqualWithTolerance(walls[end].B, walls[i].A))
                 {
                     // if not continuous, create a new wall with current start and end
-                    inRoom.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
+                    room.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
 
                     // reassign start
                     start = i;
@@ -92,9 +100,9 @@ namespace ProceduralInterior.FunctionLib
                 end = i;
             }
 
-            inRoom.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
+            room.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
             
-            SortWallsAndOffsetEndpoints(inRoom.Walls);
+            SortWallsAndOffsetEndpoints(room.Walls);
         }
 
         /// <summary>

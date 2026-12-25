@@ -194,20 +194,22 @@ namespace ProceduralInterior.FunctionLib
             return newIndex;
         }
 
-        public static void SamplePathAndDoor(Interior interior, List<Border> bordersList, RoomBorders[] inRoomBorders)
+        public static void SamplePathAndDoor(Interior interior, RoomBorders[] inRoomBorders)
         {
             ProceduralInteriorSettings settings = InteriorManager.Settings;
-            if (!interior || !settings || bordersList == null || inRoomBorders == null) return;
+            if (!interior || !settings || interior.Borders == null || inRoomBorders == null) return;
 
             int doorSize = settings.DoorSize;
-            BorderSampler.FilterRoomConnectionForDoorSize(bordersList, inRoomBorders, doorSize);
+            BorderSampler.FilterRoomConnectionForDoorSize(inRoomBorders, doorSize);
 
             for(int i = 0; i < inRoomBorders.Length; i++)
-                CreateDoorForRoom(interior, bordersList, inRoomBorders, i, doorSize, interior.SamplingRandom);
+                CreateDoorForRoom(interior, inRoomBorders, i, doorSize, interior.SamplingRandom);
         }
 
-        private static void CreateDoorForRoom(Interior interior, List<Border> bordersList, RoomBorders[] inRoomBorders, int roomIndex, int doorSize, System.Random random)
+        private static void CreateDoorForRoom(Interior interior, RoomBorders[] inRoomBorders, int roomIndex, int doorSize, System.Random random)
         {
+            List<Border> bordersList = interior.Borders;
+                
             Sample[,] grid = interior.Grid;
             // most null tests should have been done beforehand
             RoomBorders current = inRoomBorders[roomIndex];
@@ -227,22 +229,18 @@ namespace ProceduralInterior.FunctionLib
                 int start = random.Next(maxStart);
                 List<int> toDoor = group.Borders.GetRange(start, doorSize);
                 
-                foreach (var borderIndex in toDoor)
+                foreach (int borderIndex in toDoor)
                 {
                     // flag the selected border for a door
                     Border newDoor = bordersList[borderIndex];
                     newDoor.IsDoor = true;
                     bordersList[borderIndex] = newDoor;
 
-                    KeyValuePair<int, Vector2Int> roomA = newDoor.RoomA;
-                    KeyValuePair<int, Vector2Int> roomB = newDoor.RoomB;
-
-                    // flag the samples on both sides
-                    grid[roomA.Value.x, roomA.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
-                    grid[roomB.Value.x, roomB.Value.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
-                    
-                    interior.Rooms[roomA.Key].AddReservedSample(roomA.Value);
-                    interior.Rooms[roomB.Key].AddReservedSample(roomB.Value);
+                    foreach (KeyValuePair<int, BorderSide> side in newDoor.Sides)
+                    {
+                        grid[side.Value.Point.x, side.Value.Point.y].AddFlag(SampleFlags.RESERVED | SampleFlags.DOOR);
+                        interior.Rooms[side.Key].AddReservedSample(side.Value.Point);
+                    }
                 }
             }
         }

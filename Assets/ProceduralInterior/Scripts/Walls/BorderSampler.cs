@@ -7,10 +7,8 @@ using UnityEngine;
 
 public static class BorderSampler
 {
-    public static void SampleBorders(Interior interior, out List<Border> borders, out RoomBorders[] outRoomBorders)
+    public static void SampleBorders(Interior interior, out RoomBorders[] outRoomBorders)
     {
-        borders = new();
-        
         if (!interior || interior.Grid == null || interior.Rooms == null || interior.Rooms.Count == 0)
         {
             outRoomBorders = Array.Empty<RoomBorders>();
@@ -23,6 +21,8 @@ public static class BorderSampler
 
 
         Sample[,] grid = interior.Grid;
+        List<Border> borders = interior.Borders;
+        
         // Checks not needed as calling function should have done all the required checks
         int maxX = grid.GetLength(0);
         int maxY = grid.GetLength(1);
@@ -91,7 +91,7 @@ public static class BorderSampler
         if (indexB >= 0) SetBorder(roomB, roomA);
     }
 
-    public static void FilterRoomConnectionForDoorSize(List<Border> bordersList, RoomBorders[] inRoomBorders, int doorSize)
+    public static void FilterRoomConnectionForDoorSize(RoomBorders[] inRoomBorders, int doorSize)
     {
         // TODO: For now assume everything will always work out okay
         for (int i = 0; i < inRoomBorders.Length; i++)
