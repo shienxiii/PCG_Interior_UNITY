@@ -31,29 +31,33 @@ namespace ProceduralInterior.FunctionLib
         /// <summary>
         /// Sorts out the Borders into WallGroups based on their direction and linearity 
         /// </summary>
-        /// <param name="inSamples">Border samples holding all the parsed Borders</param>
+        /// <param name="bordersList">Border samples holding all the parsed Borders</param>
         /// <param name="inRoomIndex">Index of the room we are sorting for</param>
-        /// <param name="inWallIndexes">Index of the borders making up the target room we're sorting for</param>
+        /// <param name="borderIndexes">Index of the borders making up the target room we're sorting for</param>
         /// <param name="outDoors">If a Border sample is marked door, we're taking it our of the sorted list and create the Wall early here</param>
-        private static List<WallGroup> SortToWallGroup(List<Border> inSamples, int inRoomIndex, List<int> inWallIndexes)
+        private static List<WallGroup> SortToWallGroup(List<Border> bordersList, int inRoomIndex, List<int> borderIndexes)
         {
-            if (inSamples == null || inWallIndexes == null) return null;
+            if (bordersList == null || borderIndexes == null) return null;
 
             List<WallGroup> walls = new List<WallGroup>();
 
-            foreach (int wallIndex in inWallIndexes)
+            foreach (int borderIndex in borderIndexes)
             {
-                Border sample = inSamples[wallIndex];
+                Border sample = bordersList[borderIndex];
 
                 // Sort into a WallGroup
                 bool wallAdded = false;
 
                 // parse against every existing WallGroups
                 for (int i = 0; i < walls.Count && !wallAdded; i++)
-                    wallAdded = walls[i].TryAdd(sample);
+                    wallAdded = walls[i].TryAdd(bordersList, borderIndex, inRoomIndex);
 
                 if (!wallAdded)
-                    walls.Add(new WallGroup(sample, inRoomIndex));
+                {
+                    WallGroup newGroup = WallGroup.TryCreateWallGroup(bordersList, borderIndex, inRoomIndex);
+                    if(newGroup != null)
+                        walls.Add(newGroup);
+                }
             }
             
             return walls;

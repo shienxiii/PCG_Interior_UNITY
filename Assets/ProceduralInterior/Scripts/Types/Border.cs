@@ -39,8 +39,8 @@ namespace ProceduralInterior.Types
         public Vector3 Start => _endPoints.A;
         public Vector3 End => _endPoints.B;
 
-        // Direction of wall stretch, for the sake of simplicy,
-        // direction will always be either (1,0,0) or (0,0,1)
+        // Direction of wall stretch, for the sake of simplicity,
+        // direction will always be either (1,0) or (0,1)
         public Vector2Int Direction => _direction;
 
         public Border(KeyValuePair<int, Vector2Int> inRoomA,
@@ -113,7 +113,7 @@ namespace ProceduralInterior.Types
         }
 
         /// <summary>
-        /// Evaluate RoomA and RoomB and return the wall normal, the direction that points toward the room
+        /// get the direction pointing this wall towards the connected sample base on the given room index
         /// </summary>
         /// <param name="inRoomIndex"></param>
         /// <returns></returns>
