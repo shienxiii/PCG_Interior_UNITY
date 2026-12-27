@@ -24,13 +24,14 @@ namespace ProceduralInterior.FunctionLib
                 RoomBorders current = roomBorders[i];
 
                 if(current == null) continue;
-
-                // TODO: Rework to include samples in final wall
+                
                 // Create the wall group first
                 List<WallGroup> wallGroups = SortToWallGroup(interior.Borders, i, current.Borders);
                 
                 foreach (WallGroup wallGroup in wallGroups)
                     MergeWalls(interior, i, wallGroup);
+                
+                SortWallsAndOffsetEndpoints(interior.Rooms[i].Walls);
             }
         }
 
@@ -71,7 +72,8 @@ namespace ProceduralInterior.FunctionLib
 
         /// <summary>
         /// Merge all continuous walls and create the final Wall for a single room.
-        /// Do not call from anywhere outside GenerateWallForInterior()
+        /// Do not call from anywhere outside GenerateWallForInterior() as this does not
+        /// handle the required sorting and index checks
         /// </summary>
         /// <param name="interior">the owning interior</param>
         /// <param name="roomIndex">index of the room we're generating the wall for</param>
@@ -113,7 +115,7 @@ namespace ProceduralInterior.FunctionLib
                 Border end = bordersList[endIndex];
                 
                 room.Walls.Add(new Wall(start.GetAsVectorRange().A, end.GetAsVectorRange().B,
-                                        wallGroup.Normal, wallGroup.DoorWall));
+                                        wallGroup.Normal, wallGroup.DoorWall, samplePoints));
             }
 
             for (int i = 1; i < borders.Count; i++)
@@ -126,6 +128,7 @@ namespace ProceduralInterior.FunctionLib
                 {
                     CreateWall(borders[startIndex], borders[endIndex]);
                     startIndex = i;
+                    samplePoints = new List<Vector2Int>();
                 }
 
                 // update end to latest i
@@ -135,8 +138,6 @@ namespace ProceduralInterior.FunctionLib
             }
             
             CreateWall(borders[startIndex], borders[endIndex]);
-
-            SortWallsAndOffsetEndpoints(room.Walls);
         }
 
         /// <summary>

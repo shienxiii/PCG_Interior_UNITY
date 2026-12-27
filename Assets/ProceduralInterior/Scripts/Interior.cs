@@ -47,6 +47,7 @@ namespace ProceduralInterior
             [SerializeField] private bool _drawSamples        = false;
             [SerializeField] private bool _drawFloor          = false;
             [SerializeField] private bool _drawWall           = false;
+            [SerializeField] private bool _drawSideSamples       = false;
             [SerializeField] private bool _drawReserved       = false;
             [SerializeField] private bool _spawnStructures    = false;
             [SerializeField] private bool _spawnFurnishing    = false;
@@ -246,7 +247,7 @@ namespace ProceduralInterior
             if(_drawSamples)
                 DrawSamples(settings);
 
-            if(_drawFloor || _drawWall || _drawReserved)
+            if(_drawFloor || _drawSideSamples || _drawWall || _drawReserved)
                 DrawRoomDebug(settings);
         }
 
@@ -297,25 +298,40 @@ namespace ProceduralInterior
                     }
 
 
-                if (_drawWall)
+                if (_drawWall || _drawSideSamples)
                     foreach (Wall wall in room.Walls)
                     {
                         Gizmos.color = wall.IsDoor ? Color.green : Color.white;
 
-                        Vector3 size       = wall.End - wall.Start;
-                        Vector3 sizeNormal = size.normalized;
+                        if (_drawWall)
+                        {
+                            Vector3 size = wall.End - wall.Start;
+                            Vector3 sizeNormal = size.normalized;
 
-                        float x = Mathf.Abs(size.x) - (sizeNormal.x * 0.075f) + (sizeNormal.z * 0.05f);
-                        float y = 3.0f;
-                        float z = Mathf.Abs(size.z) - (sizeNormal.z * 0.075f) + (sizeNormal.x * 0.05f);
+                            float x = Mathf.Abs(size.x) - (sizeNormal.x * 0.075f) + (sizeNormal.z * 0.05f);
+                            float y = 3.0f;
+                            float z = Mathf.Abs(size.z) - (sizeNormal.z * 0.075f) + (sizeNormal.x * 0.05f);
 
-                        Vector3 center = wall.Start + wall.End;
-                        center.x /= 2;
-                        center.y += 1.5f;
-                        center.z /= 2;
-                        center += (wall.Normal * 0.1f);
+                            Vector3 center = wall.Start + wall.End;
+                            center.x /= 2;
+                            center.y += 1.5f;
+                            center.z /= 2;
+                            center += (wall.Normal * 0.1f);
 
-                        Gizmos.DrawCube(center, new Vector3(x, y, z));
+                            Gizmos.DrawCube(center, new Vector3(x, y, z));
+                        }
+
+                        if (_drawSideSamples)
+                        {
+                            Gizmos.color = room.debugColor;
+                            foreach (var sample in wall.Samples)
+                            {
+                                Vector3 point = GridPointToWorldPoint(sample);
+                                Vector3 size = new Vector3(settings.SampleDimension.x - 0.35f, 0.2f, settings.SampleDimension.x - 0.35f);
+                                
+                                Gizmos.DrawCube(point, size);
+                            }
+                        }
                     }
                 
                 if(_drawReserved)

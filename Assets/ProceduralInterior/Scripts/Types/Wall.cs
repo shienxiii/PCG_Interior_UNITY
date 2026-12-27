@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -13,8 +14,9 @@ namespace ProceduralInterior.Types
         public Vector3 End;
         public Vector3 Normal;
         public readonly bool IsDoor;
+        public List<Vector2Int> Samples; // Samples running along this wall on the owning room
 
-        public Wall(Vector3 inStart, Vector3 inEnd, Vector3 inNormal, bool isDoor)
+        public Wall(Vector3 inStart, Vector3 inEnd, Vector3 inNormal, bool isDoor, List<Vector2Int> inSamples)
         {
             // we want Start to hold the lower X or if they're approximately the same, the lower z
             if (inStart.x < inEnd.x && !Mathf.Approximately(inStart.x, inEnd.x) ||
@@ -31,27 +33,16 @@ namespace ProceduralInterior.Types
 
             Normal = inNormal;
             IsDoor = isDoor;
-            
-            
-            // to ensure we can sort the wall based on start and end point,
-            // inverse _start and _end if normal points to left or forward
-            if (CustomVectorMath.EqualWithTolerance(Normal, Vector3.forward) ||
-                CustomVectorMath.EqualWithTolerance(Normal, Vector3.left))
-                (Start, End) = (End, Start);
-        }
+            Samples = inSamples;
 
-        public Wall(in Border inBorder, Vector3 inNormal)
-        {
-            Start = inBorder.Start;
-            End = inBorder.End;
-            Normal = inNormal;
-            IsDoor = inBorder.IsDoor;
-            
             // to ensure we can sort the wall based on start and end point,
             // inverse _start and _end if normal points to left or forward
             if (CustomVectorMath.EqualWithTolerance(Normal, Vector3.forward) ||
                 CustomVectorMath.EqualWithTolerance(Normal, Vector3.left))
+            {
                 (Start, End) = (End, Start);
+                Samples.Reverse();
+            }
         }
 
         public void OffsetStart(Vector3 direction, float distance)
