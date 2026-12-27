@@ -17,7 +17,6 @@ namespace ProceduralInterior.Types
         {
             Point = inPoint;
             Normal = new Vector3(inNormal.x, 0.0f, inNormal.y);
-            Normal.Normalize();
         }
     }
     

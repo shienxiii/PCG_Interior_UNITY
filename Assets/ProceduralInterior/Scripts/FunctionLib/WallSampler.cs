@@ -11,8 +11,14 @@ namespace ProceduralInterior.FunctionLib
             if (!interior || interior.Borders == null || roomBorders == null || interior.Grid == null ||
                 interior.Rooms == null || interior.Rooms.Count == 0 &&
                 interior.Rooms.Count != roomBorders.Length) return;
-            
 
+
+            foreach (var b in interior.Borders)
+            {
+                Debug.Log(b.Sides.Count);
+            }
+
+            
             for(int i = 0; i < roomBorders.Length; i++)
             {
                 RoomBorders current = roomBorders[i];
@@ -38,7 +44,7 @@ namespace ProceduralInterior.FunctionLib
         private static List<WallGroup> SortToWallGroup(List<Border> bordersList, int inRoomIndex, List<int> borderIndexes)
         {
             if (bordersList == null || borderIndexes == null) return null;
-
+            
             List<WallGroup> walls = new List<WallGroup>();
 
             foreach (int borderIndex in borderIndexes)
@@ -50,7 +56,7 @@ namespace ProceduralInterior.FunctionLib
 
                 // parse against every existing WallGroups
                 for (int i = 0; i < walls.Count && !wallAdded; i++)
-                    wallAdded = walls[i].TryAdd(bordersList, borderIndex, inRoomIndex);
+                    wallAdded = walls[i].TryAdd(bordersList, borderIndex);
 
                 if (!wallAdded)
                 {
@@ -64,48 +70,72 @@ namespace ProceduralInterior.FunctionLib
         }
 
         /// <summary>
-        /// Merge all continuous walls and create the final Wall for a single room
+        /// Merge all continuous walls and create the final Wall for a single room.
+        /// Do not call from anywhere outside GenerateWallForInterior()
         /// </summary>
         /// <param name="interior">the owning interior</param>
         /// <param name="roomIndex">index of the room we're generating the wall for</param>
-        /// <param name="inWallGroup">WallGroup belonging to room indexed by roomIndex</param>
-        private static void MergeWalls(Interior interior, int roomIndex, WallGroup inWallGroup)
+        /// <param name="wallGroup">WallGroup belonging to room indexed by roomIndex</param>
+        private static void MergeWalls(Interior interior, int roomIndex, WallGroup wallGroup)
         {
-            if (!interior || interior.Rooms.Count >= roomIndex ||
-                inWallGroup == null || inWallGroup.Walls == null)
+            if (!interior || roomIndex >= interior.Rooms.Count ||
+                wallGroup == null || wallGroup.Borders == null ||
+                wallGroup.Borders.Count == 0)
                 return;
             
             Room room = interior.Rooms[roomIndex];
+            List<Border> bordersList = interior.Borders;
+
+            Vector2Int direction = wallGroup.Direction;
             
             // Sort the walls so they're in ascending order based on their direction
-            if (inWallGroup.Direction == Vector2Int.right)
-                inWallGroup.Walls.Sort((a, b) => (a.A.x.CompareTo(b.A.x)));
+            // NOTE THAT THE FOLLOWING SORT COMPARISON IS ONLY POSSIBLE FOLLOWING THE PROCESS IN GenerateWallForInterior
+            // as we are sure that the borders contains roomIndex
+            if (direction == Vector2Int.right)
+                wallGroup.Borders.Sort((a, b) => (bordersList[a].Sides[roomIndex].Point.x.CompareTo(bordersList[b].Sides[roomIndex].Point.x)));
             else
-                inWallGroup.Walls.Sort((a, b) => (a.B.z.CompareTo(b.B.z)));
+                wallGroup.Borders.Sort((a, b) => (bordersList[a].Sides[roomIndex].Point.y.CompareTo(bordersList[b].Sides[roomIndex].Point.y)));
 
-            List<Vector3Range> walls = inWallGroup.Walls;
 
-            // And generate the final wall
-            int start = 0;
-            int end = 0;
+            // Generate the final wall
+            
+            List<int> borders = wallGroup.Borders;
+            // indexes on wallGroup.Borders
+            int startIndex = 0; 
+            int endIndex = 0;
 
-            for (int i = 1; i < walls.Count; i++)
+            Vector2Int endPoint = bordersList[borders[0]].Sides[roomIndex].Point;
+            List<Vector2Int> samplePoints = new() { endPoint };
+
+            void CreateWall(int startIndex, int endIndex)
             {
-                if (!CustomVectorMath.EqualWithTolerance(walls[end].B, walls[i].A))
-                {
-                    // if not continuous, create a new wall with current start and end
-                    room.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
+                Border start = bordersList[startIndex];
+                Border end = bordersList[endIndex];
+                
+                room.Walls.Add(new Wall(start.GetAsVectorRange().A, end.GetAsVectorRange().B,
+                                        wallGroup.Normal, wallGroup.DoorWall));
+            }
 
-                    // reassign start
-                    start = i;
+            for (int i = 1; i < borders.Count; i++)
+            {
+                int index = borders[i];
+                Vector2Int current = bordersList[index].Sides[roomIndex].Point;
+                Vector2Int diff = current - endPoint;
+                
+                if (diff != direction)
+                {
+                    CreateWall(borders[startIndex], borders[endIndex]);
+                    startIndex = i;
                 }
 
                 // update end to latest i
-                end = i;
+                samplePoints.Add(current);
+                endIndex = i;
+                endPoint = current;
             }
-
-            room.Walls.Add(new Wall(walls[start].A, walls[end].B, inWallGroup.Normal, inWallGroup.DoorWall));
             
+            CreateWall(borders[startIndex], borders[endIndex]);
+
             SortWallsAndOffsetEndpoints(room.Walls);
         }
 

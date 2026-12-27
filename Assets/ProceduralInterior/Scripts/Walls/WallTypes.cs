@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using ProceduralInterior.Types;
-using Unity.VisualScripting;
 using UnityEngine;
-
-// CHANGE NOTE: Removed wall end points. That will be calculated at final wall creation 
 
 /// <summary>
 ///  Used to store a group of wall samples with matching direction, normal and linearity
@@ -28,10 +25,11 @@ public class WallGroup
     {
         // ensure borderList is valid, index is within range and has matching roomIndex
         if (bordersList == null ||
-            bordersList.Count >= borderIndex ||
+            borderIndex >= bordersList.Count ||
             !bordersList[borderIndex].Sides.ContainsKey(inRoomIndex))
             return null;
 
+        Debug.Log($"return created");
         return new WallGroup(borderIndex, bordersList[borderIndex], inRoomIndex);
     }
     private WallGroup(int borderIndex, Border inBorder, int inRoomIndex)
@@ -50,15 +48,8 @@ public class WallGroup
             : firstWall.A.x;
     }
 
-    private bool CanContain(List<Border> bordersList, int borderIndex, int inRoomIndex)
+    private bool CanContain(in Border border)
     {
-        if (bordersList == null ||
-            bordersList.Count >= borderIndex ||
-            !bordersList[borderIndex].Sides.ContainsKey(inRoomIndex))
-            return false;
-
-        Border border = bordersList[borderIndex];
-        
         if (border.Direction != _direction || _doorWall != border.IsDoor)
             return false;
 
@@ -73,10 +64,15 @@ public class WallGroup
         return MathLib.FloatEqual(_linearity, linearity);
     }
 
-    public bool TryAdd(List<Border> bordersList, int borderIndex, int inRoomIndex)
+    public bool TryAdd(List<Border> bordersList, int borderIndex)
     {
-        if (!CanContain(bordersList, borderIndex, inRoomIndex)) return false;
-
+        if (bordersList == null ||
+            borderIndex >= bordersList.Count ||
+            !bordersList[borderIndex].Sides.ContainsKey(_roomIndex))
+            return false;
+        
+        if (!CanContain(bordersList[borderIndex])) return false;
+        
         _borders.Add(borderIndex);
 
         return true;
