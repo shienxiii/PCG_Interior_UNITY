@@ -17,6 +17,7 @@ namespace ProceduralInterior.Types
         {
             Point = inPoint;
             Normal = new Vector3(inNormal.x, 0.0f, inNormal.y);
+            Normal.Normalize();
         }
     }
     
@@ -70,7 +71,7 @@ namespace ProceduralInterior.Types
             void TryCreateBorderSide(Dictionary<int, BorderSide> sideDict, in KeyValuePair<int, Vector2Int> inSide, in KeyValuePair<int, Vector2Int> outSide)
             {
                 if (inSide.Key > -1)
-                    sideDict.Add(inSide.Key, new BorderSide(inSide.Value, outSide.Value - inSide.Value));
+                    sideDict.Add(inSide.Key, new BorderSide(inSide.Value, inSide.Value - outSide.Value));
             }
             
             TryCreateBorderSide(Sides, inRoomA, inRoomB);

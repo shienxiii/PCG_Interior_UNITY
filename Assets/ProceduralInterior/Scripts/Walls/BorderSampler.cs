@@ -73,7 +73,14 @@ public static class BorderSampler
         if (indexA == indexB) return;
         
         KeyValuePair<int, Vector2Int> roomB = new(indexB, posB);
-            
+        
+        if (roomA.Key > -1 && indexB > -1)
+            Debug.Log($"{grid[posB.x, posB.y].RoomIndex == indexB} && {grid[roomA.Value.x, roomA.Value.y].RoomIndex == roomA.Key}");
+        else if(indexB == -1)
+            Debug.Log($"{grid[roomA.Value.x, roomA.Value.y].RoomIndex == roomA.Key}");
+        else
+            Debug.Log($"{grid[posB.x, posB.y].RoomIndex == indexB}");
+
         Border newBorder = new(roomA, roomB, endPoints);
 
         int borderIndex = borders.Count;
