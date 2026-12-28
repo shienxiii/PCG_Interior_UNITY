@@ -34,7 +34,45 @@ namespace ProceduralInterior
         }
     }
 
- 
+    public struct RoomSpaces
+    {
+        public GridSpan Span;
+        public List<List<Vector2Int>> WallSamples;
+
+        public RoomSpaces(in GridSpan inSpan)
+        {
+            Span = inSpan;
+            WallSamples = new();
+        }
+        
+        public bool IsCorridor()
+        {
+            Vector2Int dim = Span.GetDimension();
+            int max = dim.x > dim.y ? dim.x : dim.y;
+            int min = dim.x < dim.y ? dim.x : dim.y;
+
+            if (min == 1) return true;
+
+            int remainingIgnore = 2;
+
+            // calculate and check that total exceed max
+            // ignore first 2 List of size 1
+            for(int i = 0; i < WallSamples.Count && max > -1; i++)
+            {
+                List<Vector2Int> samples = WallSamples[i];
+                if (samples.Count == 1 && remainingIgnore > 0)
+                {
+                    remainingIgnore--;
+                    continue;
+                }
+
+                max -= samples.Count;
+            }
+            
+            return max < 0;
+        }
+    }
+    
     /// <summary>
     /// This class hold a single room in an Interior.
     /// The values in this class all refers to an index in the owning Interior
