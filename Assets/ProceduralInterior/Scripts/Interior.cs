@@ -285,8 +285,9 @@ namespace ProceduralInterior
                 Gizmos.color = room.debugColor;
                 
                 if(_drawFloor)
-                    foreach (GridSpan space in room.Spaces)
+                    foreach (RoomSpace roomSpace in room.Spaces)
                     {
+                        GridSpan space = roomSpace.Span;
                         Vector3 startPoint = GridPointToWorldPoint(space.Min);
                         Vector3 endPoint   = GridPointToWorldPoint(space.Max);
                         Vector3 center     = (startPoint + endPoint) / 2;

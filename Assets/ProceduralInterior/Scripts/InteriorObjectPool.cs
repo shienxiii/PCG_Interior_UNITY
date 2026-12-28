@@ -131,8 +131,9 @@ public class InteriorObjectPool : MonoBehaviour
 
         float sampleDimX = inSettings.SampleDimension.x;
 
-        foreach (GridSpan space in inRoom.Spaces)
+        foreach (RoomSpace roomSpace in inRoom.Spaces)
         {
+            GridSpan space = roomSpace.Span;
             Vector3 start = interior.GridPointToWorldPoint(space.Min, false);
             Vector3 end = interior.GridPointToWorldPoint(space.Max, false) + new Vector3(sampleDimX, 0.0f, sampleDimX);
             Vector3 center = (start + end) / 2;

@@ -34,12 +34,12 @@ namespace ProceduralInterior
         }
     }
 
-    public struct RoomSpaces
+    public struct RoomSpace
     {
         public GridSpan Span;
         public List<List<Vector2Int>> WallSamples;
 
-        public RoomSpaces(in GridSpan inSpan)
+        public RoomSpace(in GridSpan inSpan)
         {
             Span = inSpan;
             WallSamples = new();
@@ -83,12 +83,12 @@ namespace ProceduralInterior
         // Starting and ending grid point of the rectangle making up this room
         private GridSpan _span;
         
-        private List<GridSpan> _spaces     = new(); // collection of rectangles made up of all the samples of this room
+        private List<RoomSpace> _spaces     = new(); // collection of rectangles made up of all the samples of this room
         private List<Wall> _walls          = new(); // walls making up and facing this room
         private List<Vector2Int> _reserved = new(); // indexes to samples within this room marked as reserved
 
         public GridSpan Span             => _span;
-        public List<GridSpan> Spaces     => _spaces;
+        public List<RoomSpace> Spaces     => _spaces;
         public List<Wall> Walls          => _walls;
         public List<Vector2Int> Reserved => _reserved;
 
@@ -114,6 +114,16 @@ namespace ProceduralInterior
         public void AddReservedSamples(ICollection<Vector2Int> inSamples)
         {
             _reserved.AddRange(inSamples);
+        }
+
+        public List<GridSpan> GetAllSpacesAsGridSpan()
+        {
+            List<GridSpan> outSpace = new();
+            
+            foreach (RoomSpace space in _spaces)
+                outSpace.Add(space.Span);
+
+            return outSpace;
         }
 
         /// <summary>

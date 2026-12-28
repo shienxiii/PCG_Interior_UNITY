@@ -22,7 +22,7 @@ namespace ProceduralInterior.FunctionLib
             
             
             Room room = interior.Rooms[roomIndex]; // room we're populating
-            List<GridSpan> spaces = new List<GridSpan>(room.Spaces); // spaces in the room. make a copy as we'll be modifying the list
+            List<GridSpan> spaces = room.GetAllSpacesAsGridSpan(); // we'll be modifying the list as we go so we only need the data as GridSpan
 
             // go through the main furniture to spawn
             foreach (Furnishing prefab in theme.MainFurnishings)
