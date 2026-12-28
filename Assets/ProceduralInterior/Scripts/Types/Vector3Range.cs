@@ -21,10 +21,5 @@ namespace ProceduralInterior.Types
             A = inA;
             B = inB;
         }
-
-        public float Distance()
-        {
-            return (B - A).magnitude;
-        }
     }
 }

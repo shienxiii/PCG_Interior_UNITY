@@ -45,14 +45,14 @@ namespace ProceduralInterior
         // Starting and ending grid point of the rectangle making up this room
         private GridSpan _span;
         
-        private List<GridSpan> _spaces                   = new(); // collection of rectangles made up of all the samples of this room
-        private List<Wall> _walls                        = new(); // walls making up and facing this room
-        private List<Vector2Int> _reserved               = new(); // indexes to samples within this room marked as reserved
+        private List<GridSpan> _spaces     = new(); // collection of rectangles made up of all the samples of this room
+        private List<Wall> _walls          = new(); // walls making up and facing this room
+        private List<Vector2Int> _reserved = new(); // indexes to samples within this room marked as reserved
 
-        public GridSpan Span                           => _span;
-        public List<GridSpan> Spaces                   => _spaces;
-        public List<Wall> Walls                        => _walls;
-        public List<Vector2Int> Reserved               => _reserved;
+        public GridSpan Span             => _span;
+        public List<GridSpan> Spaces     => _spaces;
+        public List<Wall> Walls          => _walls;
+        public List<Vector2Int> Reserved => _reserved;
 
 #if UNITY_EDITOR
         public Color debugColor;

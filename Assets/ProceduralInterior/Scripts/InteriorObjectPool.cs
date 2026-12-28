@@ -192,5 +192,7 @@ public class InteriorObjectPool : MonoBehaviour
                 pair.Inactive.Enqueue(instance);
             }
         }
+        
+        _spawnJobs.Clear();
     }
 }

@@ -115,7 +115,7 @@ namespace ProceduralInterior.FunctionLib
                 Border end = bordersList[endIndex];
                 
                 room.Walls.Add(new Wall(start.GetAsVectorRange().A, end.GetAsVectorRange().B,
-                                        wallGroup.Normal, wallGroup.DoorWall, samplePoints));
+                                        samplePoints, wallGroup));
             }
 
             for (int i = 1; i < borders.Count; i++)

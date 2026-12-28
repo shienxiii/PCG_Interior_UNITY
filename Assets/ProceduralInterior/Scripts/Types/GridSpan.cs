@@ -57,19 +57,19 @@ namespace ProceduralInterior.Types
         /// Get the XY dimension of this Vector2Int_Range
         /// </summary>
         /// <returns></returns>
-        public Vector2Int GetDimension()
+        public readonly Vector2Int GetDimension()
         {
             Vector2Int diff = Max - Min;
             return new Vector2Int(Mathf.Abs(diff.x) + 1, Mathf.Abs(diff.y) + 1);
         }
 
-        public int GetArea()
+        public readonly int GetArea()
         {
             Vector2Int dim = GetDimension();
             return dim.x * dim.y;
         }
 
-        public bool Contains(Vector2Int point)
+        public readonly bool Contains(Vector2Int point)
         {
             return point.x >= Mathf.Min(Min.x, Max.x) &&
                    point.x <= Mathf.Max(Min.x, Max.x) &&
@@ -86,7 +86,6 @@ namespace ProceduralInterior.Types
         public override string ToString()
         {
             return $"[{Min} | {Max}]";
-
         }
     }
 }

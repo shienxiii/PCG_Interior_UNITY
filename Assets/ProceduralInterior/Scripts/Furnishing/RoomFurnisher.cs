@@ -10,9 +10,7 @@ namespace ProceduralInterior.FunctionLib
         public static void SampleInterior(Interior interior, RoomTheme theme)
         {
             for (int i = 0; i < interior.Rooms.Count; i++)
-            {
                 SampleRoom(interior, i, theme);
-            }
         }
 
         public static void SampleRoom(Interior interior, int roomIndex, RoomTheme theme)

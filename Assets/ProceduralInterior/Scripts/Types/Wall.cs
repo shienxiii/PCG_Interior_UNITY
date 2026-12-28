@@ -10,29 +10,24 @@ namespace ProceduralInterior.Types
     /// </summary>
     public struct Wall
     {
+        // World end points
         public Vector3 Start;
         public Vector3 End;
-        public Vector3 Normal;
-        public readonly bool IsDoor;
-        public List<Vector2Int> Samples; // Samples running along this wall on the owning room
 
-        public Wall(Vector3 inStart, Vector3 inEnd, Vector3 inNormal, bool isDoor, List<Vector2Int> inSamples)
+        public Vector3 Normal;
+        private readonly Vector2Int Direction;
+        public readonly bool IsDoor;
+        public readonly List<Vector2Int> Samples; // Samples running along this wall on the owning room
+
+        public Wall(Vector3 inStart, Vector3 inEnd, List<Vector2Int> inSamples, in WallGroup inWallGroup)
         {
             // we want Start to hold the lower X or if they're approximately the same, the lower z
-            if (inStart.x < inEnd.x && !Mathf.Approximately(inStart.x, inEnd.x) ||
-                inStart.z < inEnd.z && !Mathf.Approximately(inStart.z, inEnd.z))
-            {
-                Start = inStart;
-                End = inEnd;
-            }
-            else
-            {
-                Start = inEnd;
-                End = inStart;
-            }
+            Start = inStart;
+            End = inEnd;
 
-            Normal = inNormal;
-            IsDoor = isDoor;
+            Normal = inWallGroup.Normal;
+            IsDoor = inWallGroup.DoorWall;
+            Direction = inWallGroup.Direction;
             Samples = inSamples;
 
             // to ensure we can sort the wall based on start and end point,
@@ -41,6 +36,7 @@ namespace ProceduralInterior.Types
                 CustomVectorMath.EqualWithTolerance(Normal, Vector3.left))
             {
                 (Start, End) = (End, Start);
+                Direction *= -1;
                 Samples.Reverse();
             }
         }
@@ -65,6 +61,25 @@ namespace ProceduralInterior.Types
         public Vector3 GetCenter()
         {
             return (Start + End) / 2;
+        }
+
+        public List<Vector2Int> FilterWithinSpan(in GridSpan inSpan)
+        {
+            List<Vector2Int> outSamples = new();
+
+            foreach (Vector2Int sample in Samples)
+            {
+                bool inSpanBound = inSpan.Contains(sample);
+                
+                // check if the wall sample already went past the grid span
+                if (!inSpanBound && outSamples.Count > 0)
+                    break;
+                
+                if(inSpanBound)
+                    outSamples.Add(sample);
+            }
+
+            return outSamples;
         }
     }
 }

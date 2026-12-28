@@ -11,7 +11,7 @@ namespace ProceduralInterior.FunctionLib
         /// while ensuring all the samples in a space matches the given conditions.
         /// </summary>
         /// <param name="grid">grid to be parsed from</param>
-        /// <param name="span">span withing the grid to parse</param>
+        /// <param name="span">span within the grid to parse</param>
         /// <param name="outSpaces">the list to add all the calculated spaces to</param>
         /// <param name="roomIndex">room index to match</param>
         /// <param name="inFlags">flags to be matched, only 1 needs to match</param>
