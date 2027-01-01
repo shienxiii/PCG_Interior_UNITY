@@ -298,6 +298,24 @@ namespace ProceduralInterior
                         Gizmos.DrawCube(center, size);
                     }
 
+                if (_drawSideSamples)
+                {
+                    Gizmos.color = room.debugColor;
+                    foreach (var space in room.Spaces)
+                    {
+                        foreach (SpaceWallInfo info in space.WallSamples)
+                        {
+                            foreach (var sample in info.Samples)
+                            {
+                                Vector3 point = GridPointToWorldPoint(sample);
+                                Vector3 size = new Vector3(settings.SampleDimension.x * 0.75f, 0.2f, settings.SampleDimension.x * 0.75f);
+                                
+                                Gizmos.DrawWireCube(point, size);
+                            }
+                        }
+                    }
+                }
+
 
                 if (_drawWall || _drawSideSamples)
                     foreach (Wall wall in room.Walls)
@@ -313,16 +331,18 @@ namespace ProceduralInterior
                             float y = 3.0f;
                             float z = Mathf.Abs(size.z) - (sizeNormal.z * 0.075f) + (sizeNormal.x * 0.05f);
 
+                            Vector3 wallNormal = new Vector3(wall.Normal.x, 0.0f, wall.Normal.y);
+                            
                             Vector3 center = wall.Start + wall.End;
                             center.x /= 2;
                             center.y += 1.5f;
                             center.z /= 2;
-                            center += (wall.Normal * 0.1f);
+                            center += (wallNormal * 0.1f);
 
                             Gizmos.DrawCube(center, new Vector3(x, y, z));
                         }
 
-                        if (_drawSideSamples)
+                        /*if (_drawSideSamples)
                         {
                             Gizmos.color = room.debugColor;
                             foreach (var sample in wall.Samples)
@@ -332,7 +352,7 @@ namespace ProceduralInterior
                                 
                                 Gizmos.DrawCube(point, size);
                             }
-                        }
+                        }*/
                     }
                 
                 if(_drawReserved)

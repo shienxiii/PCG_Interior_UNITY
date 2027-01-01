@@ -12,13 +12,13 @@ public class WallGroup
     private int _roomIndex;
     private List<int> _borders;
     private Vector2Int _direction;
-    private Vector3 _normal;
+    private Vector2Int _normal;
     private float _linearity;
     private bool _doorWall;
 
     public List<int> Borders => _borders;
     public Vector2Int Direction => _direction;
-    public Vector3 Normal => _normal;
+    public Vector2Int Normal => _normal;
     public bool DoorWall => _doorWall;
 
     public static WallGroup TryCreateWallGroup(List<Border> bordersList, int borderIndex, int inRoomIndex)
@@ -53,9 +53,9 @@ public class WallGroup
         if (border.Direction != _direction || _doorWall != border.IsDoor)
             return false;
 
-        Vector3 normal = border.GetWallNormal(_roomIndex);
+        Vector2Int normal = border.GetWallNormal(_roomIndex);
 
-        if (Vector3.Dot(normal, _normal) < 0.9999f) return false;
+        if (_normal != normal) return false;
 
         float linearity = _direction == Vector2Int.right
             ? border.Start.z

@@ -150,6 +150,49 @@ namespace ProceduralInterior.FunctionLib
 
             return matrix;
         }
+        
+        /// <summary>
+        /// Parse a chunk of sample to a bool matrix based off a
+        /// given GridSpan matching the given roomIndex and filter out
+        /// any samples with the given out flags
+        /// </summary>
+        /// <param name="grid">the grid to extract from</param>
+        /// <param name="span">the span to extract from the grid</param>
+        /// <param name="matchCount">number of true in the return matrix</param>
+        /// <param name="roomIndex">room index to match</param>
+        /// <param name="outFlags">flags to filter out</param>
+        /// <returns>matrix of bool indicating the samples matching the given conditions</returns>
+        public static bool[,] ExtractSpanWithFilter(Sample[,] grid, GridSpan span, out int matchCount,
+            int roomIndex, SampleFlags outFlags = SampleFlags.FREE)
+        {
+            matchCount = 0;
+
+            if (grid == null || !IsPointWithinGrid(grid, span.Min) || !IsPointWithinGrid(grid, span.Max))
+                return null;
+
+            Vector2Int start = span.Min;
+            Vector2Int dim = span.GetDimension();
+            bool[,] matrix = new bool[dim.x, dim.y];
+
+            for (int x = 0; x < dim.x; x++)
+            {
+                for (int y = 0; y < dim.y; y++)
+                {
+                    Sample sample = grid[start.x + x, start.y + y];
+                    if (sample == null) continue;
+                    
+                    bool outFlagFound = outFlags != SampleFlags.FREE && sample.IsAnyFlagSet(outFlags);
+
+                    if (sample.RoomIndex == roomIndex && !outFlagFound)
+                    {
+                        matrix[x, y] = true;
+                        matchCount++;
+                    }
+                }
+            }
+
+            return matrix;
+        }
 
         /// <summary>
         /// Calculate and return the area of the largest rectangle found in the bool matrix

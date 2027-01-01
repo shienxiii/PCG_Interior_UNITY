@@ -14,13 +14,14 @@ namespace ProceduralInterior.FunctionLib
         /// </summary>
         /// <param name="interior"></param>
         /// <param name="validSamples"></param>
-        public static void GenerateRooms(Interior interior, List<Vector2Int> validSamples)
+        /// <returns>total number of rooms generated</returns>
+        public static int GenerateRooms(Interior interior, List<Vector2Int> validSamples)
         {
             ProceduralInteriorSettings settings = InteriorManager.Settings;
 
             if (!interior || validSamples == null ||
                 !settings || (interior.Grid?.Length ?? 0) == 0
-                || validSamples.Count == 0) return;
+                || validSamples.Count == 0) return 0;
 
             // Get the InteriorSettings for this specific Interior
             InteriorSettings intSettings = InteriorManager.GetInteriorSettingsFor(interior.AssetID);
@@ -68,13 +69,11 @@ namespace ProceduralInterior.FunctionLib
             // Create the room
             foreach (var room in roomCache)
             {
-                int roomIndex = interior.Rooms.Count;
                 Room newRoom = new Room(room);
                 interior.Rooms.Add(newRoom);
-                
-                // Calculate the spaces for floor
-                SpaceGenerator.CalculateSpacesInSpan(interior, roomIndex);
             }
+
+            return roomCache.Count;
         }
 
         /// <summary>

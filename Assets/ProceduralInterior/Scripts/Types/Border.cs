@@ -11,13 +11,12 @@ namespace ProceduralInterior.Types
     public struct BorderSide
     {
         public Vector2Int Point;
-        public Vector3 Normal;
+        public Vector2Int Normal;
 
         public BorderSide(Vector2Int inPoint, Vector2Int inNormal)
         {
             Point = inPoint;
-            Normal = new Vector3(inNormal.x, 0.0f, inNormal.y);
-            Normal.Normalize();
+            Normal = inNormal;
         }
     }
     
@@ -71,7 +70,12 @@ namespace ProceduralInterior.Types
             void TryCreateBorderSide(Dictionary<int, BorderSide> sideDict, in KeyValuePair<int, Vector2Int> inSide, in KeyValuePair<int, Vector2Int> outSide)
             {
                 if (inSide.Key > -1)
-                    sideDict.Add(inSide.Key, new BorderSide(inSide.Value, inSide.Value - outSide.Value));
+                {
+                    Vector2Int normal = inSide.Value - outSide.Value;
+                    normal.x = normal.x == 0 ? 0 : 1;
+                    normal.y = normal.y == 0 ? 0 : 1;
+                    sideDict.Add(inSide.Key, new BorderSide(inSide.Value, normal));
+                }
             }
             
             TryCreateBorderSide(Sides, inRoomA, inRoomB);
@@ -117,9 +121,9 @@ namespace ProceduralInterior.Types
         /// </summary>
         /// <param name="inRoomIndex"></param>
         /// <returns></returns>
-        public Vector3 GetWallNormal(int inRoomIndex)
+        public Vector2Int GetWallNormal(int inRoomIndex)
         {
-            if (!Sides.ContainsKey(inRoomIndex)) return Vector3.zero;
+            if (!Sides.ContainsKey(inRoomIndex)) return Vector2Int.zero;
 
             return Sides[inRoomIndex].Normal;
         }

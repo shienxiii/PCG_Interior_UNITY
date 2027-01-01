@@ -109,7 +109,8 @@ public class InteriorObjectPool : MonoBehaviour
         
             // Assuming wall prefab is facing z-forward
             // figure out the wall rotation
-            Quaternion rotation = Quaternion.LookRotation(wall.Normal, Vector3.up);
+            Vector3 wallNormal = new Vector3(wall.Normal.x, 0.0f, wall.Normal.y);
+            Quaternion rotation = Quaternion.LookRotation(wallNormal, Vector3.up);
         
             // figure out the required scale on the x-axis
             float lengthScale = wall.GetLength() / prefab.Dimension.x;

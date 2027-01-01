@@ -12,12 +12,6 @@ namespace ProceduralInterior.FunctionLib
                 interior.Rooms == null || interior.Rooms.Count == 0 &&
                 interior.Rooms.Count != roomBorders.Length) return;
 
-
-            foreach (var b in interior.Borders)
-            {
-                Debug.Log(b.Sides.Count);
-            }
-
             
             for(int i = 0; i < roomBorders.Length; i++)
             {
@@ -174,13 +168,16 @@ namespace ProceduralInterior.FunctionLib
                 Wall next = walls[v];
 
                 // don't offset if facing same direction
-                if(CustomVectorMath.EqualWithTolerance(current.Normal, next.Normal)) continue;
+                if(current.Normal == next.Normal) continue;
 
-                // only offset convex wall
-                if (Vector3.Cross(current.Normal, next.Normal).y > 0) continue;
+                Vector3 currentNormal = new Vector3(current.Normal.x, 0.0f, current.Normal.y);
+                Vector3 nextNormal = new Vector3(next.Normal.x, 0.0f, next.Normal.y);
                 
-                current.OffsetEnd(next.Normal, settings.WallThickness);
-                next.OffsetStart(current.Normal, settings.WallThickness);
+                // only offset convex wall
+                if (Vector3.Cross(currentNormal, nextNormal).y > 0) continue;
+                
+                current.OffsetEnd(nextNormal, settings.WallThickness);
+                next.OffsetStart(currentNormal, settings.WallThickness);
 
                 (walls[u], walls[v]) = (current, next);
             }

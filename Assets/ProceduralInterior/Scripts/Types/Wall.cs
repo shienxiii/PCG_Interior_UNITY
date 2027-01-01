@@ -14,7 +14,7 @@ namespace ProceduralInterior.Types
         public Vector3 Start;
         public Vector3 End;
 
-        public Vector3 Normal;
+        public Vector2Int Normal;
         private readonly Vector2Int Direction;
         public readonly bool IsDoor;
         public readonly List<Vector2Int> Samples; // Samples running along this wall on the owning room
@@ -32,8 +32,7 @@ namespace ProceduralInterior.Types
 
             // to ensure we can sort the wall based on start and end point,
             // inverse _start and _end if normal points to left or forward
-            if (CustomVectorMath.EqualWithTolerance(Normal, Vector3.forward) ||
-                CustomVectorMath.EqualWithTolerance(Normal, Vector3.left))
+            if (Normal == Vector2Int.up || Normal == Vector2Int.left)
             {
                 (Start, End) = (End, Start);
                 Direction *= -1;
